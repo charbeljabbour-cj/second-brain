@@ -67,8 +67,7 @@ function createCaller(options?: {
 		modalityMetadata: {
 			...bookDoc.modalityMetadata,
 			bookSource: {
-				fileUrl:
-					"https://brain.example.com/uploads/mbook-00000000-0000-4000-8000-000000000099.pdf",
+				fileUrl: "https://brain.example.com/uploads/mbook-00000000-0000-4000-8000-000000000099.pdf",
 				fileName: "failed-book.pdf",
 				mimeType: "application/pdf",
 				sizeBytes: 99_000,
@@ -288,8 +287,7 @@ describe("mediaIngest router", () => {
 		try {
 			await caller.mediaIngest.attachBookSource({
 				documentId: "readwise_book_42",
-				fileUrl:
-					"https://brain.example.com/uploads/mbook-00000000-0000-4000-8000-000000000042.pdf",
+				fileUrl: "https://brain.example.com/uploads/mbook-00000000-0000-4000-8000-000000000042.pdf",
 				fileName: "production-systems.pdf",
 				mimeType: "application/pdf",
 				sizeBytes: 84_000,
