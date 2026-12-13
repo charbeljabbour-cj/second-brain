@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "types": ["bun"],
+    "paths": {
+      "@my-second-brain/shared": ["../../packages/shared/src/index.ts"],
+      "@my-second-brain/shared/*": ["../../packages/shared/src/*"],
+      "@my-second-brain/domain": ["../../packages/domain/src/index.ts"],
+      "@my-second-brain/domain/*": ["../../packages/domain/src/*"],
+      "@my-second-brain/app": ["../../packages/app/src/index.ts"],
+      "@my-second-brain/app/*": ["../../packages/app/src/*"],
+      "@my-second-brain/clients": ["../../packages/clients/src/index.ts"],
+      "@my-second-brain/clients/*": ["../../packages/clients/src/*"]
+    }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}

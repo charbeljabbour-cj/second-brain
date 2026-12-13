@@ -1,0 +1,95 @@
+server {
+    listen 80;
+    server_name _;
+
+    # Refresh Docker DNS rather than pinning an origin address for the container lifetime.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $msb_api_upstream "${MSB_API_UPSTREAM}";
+
+    # The HTTPS API upstream requires SNI when routed through Cloudflare.
+    proxy_ssl_server_name on;
+    proxy_ssl_verify on;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+    proxy_ssl_verify_depth 3;
+    # The owned Cloudflare API endpoint supports hybrid PQ; fail rather than downgrade.
+    proxy_ssl_protocols TLSv1.3;
+    proxy_ssl_conf_command Groups X25519MLKEM768;
+
+    # Each authenticated upload request carries at most an 8 MiB chunk plus multipart headers.
+    client_max_body_size 9m;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location = /index.html {
+        add_header Cache-Control "no-store, no-cache, must-revalidate" always;
+    }
+
+    location /assets/ {
+        access_log off;
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+    }
+
+    location = /brain.svg {
+        access_log off;
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=86400" always;
+    }
+
+    location = /health {
+        access_log off;
+        default_type application/json;
+        return 200 '{"status":"ok","service":"frontend"}';
+    }
+
+    location = /trpc {
+        proxy_pass $msb_api_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    location /trpc/ {
+        proxy_pass $msb_api_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    location = /api/uploads {
+        proxy_pass $msb_api_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    location /api/uploads/ {
+        proxy_pass $msb_api_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    location /uploads/ {
+        proxy_pass $msb_api_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    location / {
+        add_header Cache-Control "no-store, no-cache, must-revalidate" always;
+        try_files $uri $uri/ /index.html;
+    }
+}

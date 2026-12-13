@@ -1,0 +1,27 @@
+{
+  "name": "@my-second-brain/domain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./entities": "./src/entities/index.ts",
+    "./enums": "./src/enums/index.ts",
+    "./services": "./src/services/index.ts",
+    "./services/wrrf": "./src/services/wrrf.ts",
+    "./services/query-plan": "./src/services/query-plan.ts",
+    "./errors": "./src/errors.ts",
+    "./events": "./src/events.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  },
+  "peerDependencies": {
+    "@my-second-brain/shared": "workspace:*"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

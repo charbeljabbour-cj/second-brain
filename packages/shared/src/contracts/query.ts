@@ -1,0 +1,1 @@
+export const ASK_QUESTION_MAX_LENGTH = 2000;

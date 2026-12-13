@@ -1,0 +1,49 @@
+# =============================================================================
+# Qdrant Vector Database Configuration
+# =============================================================================
+# Reference: https://qdrant.tech/documentation/guides/configuration/
+# =============================================================================
+
+# Service configuration
+service:
+  # HTTP API port
+  http_port: 6333
+  # gRPC API port
+  grpc_port: 6334
+  # Enable CORS for development
+  enable_cors: true
+
+# Storage configuration
+storage:
+  # Storage path (mapped via Docker volume)
+  storage_path: /qdrant/storage
+
+  # Performance tuning
+  performance:
+    # Number of CPU cores to use (0 = auto)
+    max_search_threads: 0
+    # Maximum number of vectors to optimize at once
+    max_optimization_threads: 1
+
+  # Optimizers configuration
+  optimizers:
+    # Minimum number of vectors to trigger optimization
+    default_segment_number: 2
+    # Maximum segment size in KB before splitting
+    max_segment_size_kb: 200000
+    # Memmap threshold - vectors above this size use memory-mapped files
+    memmap_threshold_kb: 50000
+    # Indexing threshold - create HNSW index after this many vectors
+    indexing_threshold_kb: 20000
+    # Flush interval in seconds
+    flush_interval_sec: 5
+
+# Collection defaults (can be overridden per collection)
+# Note: Collections are created programmatically with specific settings
+# This is just for reference - actual collection uses vector size 1536 (OpenAI embeddings)
+
+# Telemetry (disabled for privacy)
+telemetry_disabled: true
+
+# Logging
+log_level: INFO

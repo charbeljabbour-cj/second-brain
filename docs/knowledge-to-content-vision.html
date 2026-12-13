@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>my-second-brain Knowledge-to-Content Vision</title>
+		<style>
+			:root {
+				color-scheme: light;
+				--bg: #f4f6f7;
+				--paper: #ffffff;
+				--ink: #172026;
+				--muted: #5b6770;
+				--line: #d6dde2;
+				--line-strong: #aebbc5;
+				--blue: #1f6f9c;
+				--green: #397a54;
+				--red: #b5443c;
+				--amber: #a0691f;
+				--violet: #6855a0;
+				--cyan: #27798a;
+				--soft-blue: #eef7fc;
+				--soft-green: #eef8f1;
+				--soft-red: #fff2f0;
+				--soft-amber: #fff6e8;
+				--soft-violet: #f5f2ff;
+				--code: #f3f5f6;
+				--shadow: 0 22px 55px rgba(23, 32, 38, 0.08);
+			}
+
+			* {
+				box-sizing: border-box;
+			}
+
+			body {
+				margin: 0;
+				background: var(--bg);
+				color: var(--ink);
+				font-family:
+					Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+					sans-serif;
+				line-height: 1.55;
+			}
+
+			a {
+				color: var(--blue);
+				text-decoration: none;
+			}
+
+			a:hover {
+				text-decoration: underline;
+			}
+
+			code {
+				padding: 0.12rem 0.32rem;
+				border: 1px solid var(--line);
+				border-radius: 4px;
+				background: var(--code);
+				font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+				font-size: 0.9em;
+			}
+
+			.page {
+				width: min(1180px, calc(100% - 36px));
+				margin: 0 auto;
+				padding: 34px 0 76px;
+			}
+
+			.hero {
+				display: grid;
+				grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+				gap: 26px;
+				align-items: stretch;
+				padding: 30px;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: var(--paper);
+				box-shadow: var(--shadow);
+			}
+
+			.eyebrow {
+				margin: 0 0 8px;
+				color: var(--red);
+				font-size: 0.78rem;
+				font-weight: 900;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+			}
+
+			h1,
+			h2,
+			h3 {
+				line-height: 1.12;
+				letter-spacing: 0;
+			}
+
+			h1 {
+				margin: 0;
+				max-width: 900px;
+				font-size: clamp(2.2rem, 6vw, 4.7rem);
+			}
+
+			h2 {
+				margin: 0 0 12px;
+				font-size: clamp(1.55rem, 3vw, 2.35rem);
+			}
+
+			h3 {
+				margin: 0 0 8px;
+				font-size: 1.05rem;
+			}
+
+			p {
+				margin: 0;
+			}
+
+			.lede {
+				margin-top: 18px;
+				max-width: 860px;
+				color: var(--muted);
+				font-size: 1.08rem;
+			}
+
+			.meta-panel {
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+				min-width: 0;
+			}
+
+			.meta-row {
+				padding: 14px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: #f8fafb;
+			}
+
+			.meta-label {
+				display: block;
+				margin-bottom: 4px;
+				color: var(--muted);
+				font-size: 0.76rem;
+				font-weight: 900;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+			}
+
+			.meta-value {
+				font-weight: 800;
+			}
+
+			.badge-row,
+			.pill-row {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				margin-top: 14px;
+			}
+
+			.badge,
+			.pill {
+				display: inline-flex;
+				align-items: center;
+				min-height: 28px;
+				padding: 4px 9px;
+				border: 1px solid var(--line-strong);
+				border-radius: 999px;
+				background: #f8fafb;
+				color: var(--ink);
+				font-size: 0.82rem;
+				font-weight: 800;
+			}
+
+			.badge.red,
+			.pill.red {
+				border-color: rgba(181, 68, 60, 0.38);
+				color: var(--red);
+				background: var(--soft-red);
+			}
+
+			.badge.blue,
+			.pill.blue {
+				border-color: rgba(31, 111, 156, 0.38);
+				color: var(--blue);
+				background: var(--soft-blue);
+			}
+
+			.badge.green,
+			.pill.green {
+				border-color: rgba(57, 122, 84, 0.38);
+				color: var(--green);
+				background: var(--soft-green);
+			}
+
+			.badge.amber,
+			.pill.amber {
+				border-color: rgba(160, 105, 31, 0.38);
+				color: var(--amber);
+				background: var(--soft-amber);
+			}
+
+			.badge.violet,
+			.pill.violet {
+				border-color: rgba(104, 85, 160, 0.38);
+				color: var(--violet);
+				background: var(--soft-violet);
+			}
+
+			.toc {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+				gap: 10px;
+				margin: 22px 0 0;
+			}
+
+			.toc a {
+				display: flex;
+				align-items: center;
+				min-height: 48px;
+				padding: 10px 12px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: rgba(255, 255, 255, 0.84);
+				color: var(--ink);
+				font-size: 0.9rem;
+				font-weight: 800;
+			}
+
+			section {
+				margin-top: 34px;
+				padding: 26px;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: var(--paper);
+			}
+
+			.section-lede {
+				max-width: 920px;
+				margin-bottom: 18px;
+				color: var(--muted);
+			}
+
+			.grid-2,
+			.grid-3,
+			.grid-4 {
+				display: grid;
+				gap: 16px;
+			}
+
+			.grid-2 {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+
+			.grid-3 {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+			}
+
+			.grid-4 {
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+			}
+
+			.card {
+				min-width: 0;
+				padding: 16px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: #f8fafb;
+			}
+
+			.card p {
+				color: var(--muted);
+				font-size: 0.94rem;
+			}
+
+			.statement {
+				margin-top: 18px;
+				padding: 18px;
+				border: 1px solid var(--line);
+				border-left: 5px solid var(--red);
+				border-radius: 8px;
+				background: #fffdfb;
+			}
+
+			.statement strong {
+				color: var(--red);
+			}
+
+			.figure {
+				margin: 18px 0 0;
+				padding: 16px;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: #ffffff;
+				overflow-x: auto;
+			}
+
+			.figure-title {
+				display: flex;
+				justify-content: space-between;
+				gap: 16px;
+				margin-bottom: 12px;
+				color: var(--muted);
+				font-size: 0.86rem;
+				font-weight: 900;
+				letter-spacing: 0.06em;
+				text-transform: uppercase;
+			}
+
+			svg {
+				display: block;
+				width: 100%;
+				height: auto;
+			}
+
+			.box {
+				fill: #f8fafb;
+				stroke: #aebbc5;
+				stroke-width: 1.5;
+			}
+
+			.box.red {
+				fill: var(--soft-red);
+				stroke: var(--red);
+			}
+
+			.box.blue {
+				fill: var(--soft-blue);
+				stroke: var(--blue);
+			}
+
+			.box.green {
+				fill: var(--soft-green);
+				stroke: var(--green);
+			}
+
+			.box.amber {
+				fill: var(--soft-amber);
+				stroke: var(--amber);
+			}
+
+			.box.violet {
+				fill: var(--soft-violet);
+				stroke: var(--violet);
+			}
+
+			.svg-title {
+				fill: var(--ink);
+				font-size: 15px;
+				font-weight: 900;
+			}
+
+			.svg-small {
+				fill: var(--muted);
+				font-size: 12px;
+				font-weight: 650;
+			}
+
+			.arrow {
+				fill: none;
+				stroke: #64727d;
+				stroke-width: 1.8;
+				marker-end: url(#arrowhead);
+			}
+
+			.arrow.blue {
+				stroke: var(--blue);
+			}
+
+			.arrow.green {
+				stroke: var(--green);
+			}
+
+			.arrow.red {
+				stroke: var(--red);
+			}
+
+			table {
+				width: 100%;
+				border-collapse: collapse;
+				margin-top: 14px;
+				font-size: 0.92rem;
+			}
+
+			th,
+			td {
+				padding: 10px 11px;
+				border: 1px solid var(--line);
+				text-align: left;
+				vertical-align: top;
+			}
+
+			th {
+				background: #eef2f4;
+				color: var(--ink);
+				font-size: 0.78rem;
+				letter-spacing: 0.06em;
+				text-transform: uppercase;
+			}
+
+			td {
+				background: #ffffff;
+			}
+
+			.flow {
+				display: grid;
+				grid-template-columns: repeat(5, minmax(145px, 1fr));
+				gap: 10px;
+				margin-top: 16px;
+			}
+
+			.step {
+				position: relative;
+				min-height: 122px;
+				padding: 14px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: #f8fafb;
+			}
+
+			.step::after {
+				content: "";
+				position: absolute;
+				top: 50%;
+				right: -9px;
+				width: 10px;
+				height: 2px;
+				background: var(--line-strong);
+			}
+
+			.step:last-child::after {
+				display: none;
+			}
+
+			.step-num {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				width: 26px;
+				height: 26px;
+				margin-bottom: 10px;
+				border-radius: 50%;
+				background: var(--blue);
+				color: #ffffff;
+				font-size: 0.78rem;
+				font-weight: 900;
+			}
+
+			.step.red .step-num {
+				background: var(--red);
+			}
+
+			.step.green .step-num {
+				background: var(--green);
+			}
+
+			.step.amber .step-num {
+				background: var(--amber);
+			}
+
+			.step.violet .step-num {
+				background: var(--violet);
+			}
+
+			.step p {
+				color: var(--muted);
+				font-size: 0.9rem;
+			}
+
+			.status-grid {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+				gap: 14px;
+				margin-top: 16px;
+			}
+
+			.status-box {
+				min-width: 0;
+				padding: 16px;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: #f8fafb;
+			}
+
+			.status-box.current {
+				border-left: 4px solid var(--blue);
+			}
+
+			.status-box.target {
+				border-left: 4px solid var(--green);
+			}
+
+			.callout {
+				margin-top: 16px;
+				padding: 14px 16px;
+				border-left: 4px solid var(--amber);
+				background: var(--soft-amber);
+				color: #533915;
+			}
+
+			.source-list {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 10px;
+				margin-top: 14px;
+			}
+
+			.source-list a,
+			.source-list span {
+				display: block;
+				padding: 10px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: #f8fafb;
+				font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+				font-size: 0.83rem;
+				word-break: break-word;
+			}
+
+			@media (max-width: 980px) {
+				.hero,
+				.grid-2,
+				.grid-3,
+				.grid-4,
+				.source-list,
+				.status-grid {
+					grid-template-columns: 1fr;
+				}
+
+				.flow {
+					grid-template-columns: 1fr;
+				}
+
+				.step::after {
+					display: none;
+				}
+
+				table {
+					display: block;
+					max-width: 100%;
+					overflow-x: auto;
+					white-space: nowrap;
+				}
+
+				th,
+				td {
+					min-width: 150px;
+				}
+			}
+
+			@media print {
+				body {
+					background: white;
+				}
+
+				.page {
+					width: 100%;
+					padding: 0;
+				}
+
+				.hero,
+				section,
+				.figure,
+				.card {
+					box-shadow: none;
+					break-inside: avoid;
+				}
+
+				.toc {
+					display: none;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main class="page">
+			<header class="hero">
+				<div>
+					<p class="eyebrow">Vision Document</p>
+					<h1>From Personal Knowledge to Content Engine</h1>
+					<p class="lede">
+						This document captures the product-owner vision and connects it to the current
+						<code>my-second-brain</code> system: Readwise and Reader feed a multimodal
+						knowledge base, the knowledge base becomes searchable and connected, and the
+						long-term product evolves into a content creation system for LinkedIn, X/Twitter,
+						articles, and presentations.
+					</p>
+					<div class="badge-row" aria-label="Vision anchors">
+						<span class="badge red">Readwise highlights</span>
+						<span class="badge blue">Reader backlog</span>
+						<span class="badge green">Automatic indexing</span>
+						<span class="badge amber">Content calendar</span>
+						<span class="badge violet">Idea continuity</span>
+					</div>
+				</div>
+				<aside class="meta-panel" aria-label="Document metadata">
+					<div class="meta-row">
+						<span class="meta-label">Generated</span>
+						<span class="meta-value">2026-06-21</span>
+					</div>
+					<div class="meta-row">
+						<span class="meta-label">Purpose</span>
+						<span class="meta-value">Check and sharpen product vision</span>
+					</div>
+					<div class="meta-row">
+						<span class="meta-label">Technical reference</span>
+						<span class="meta-value">Current repo and existing specs</span>
+					</div>
+					<div class="meta-row">
+						<span class="meta-label">Target user</span>
+						<span class="meta-value">Single-owner personal knowledge workflow</span>
+					</div>
+				</aside>
+			</header>
+
+			<nav class="toc" aria-label="Contents">
+				<a href="#thesis">Thesis</a>
+				<a href="#source-model">Source Model</a>
+				<a href="#system-loop">System Loop</a>
+				<a href="#current-system">Current System</a>
+				<a href="#llm-touchpoints">LLM Touchpoints</a>
+				<a href="#target-behavior">Target Behavior</a>
+				<a href="#creator-engine">Creator Engine</a>
+				<a href="#gap-map">Gap Map</a>
+				<a href="#roadmap">Roadmap</a>
+			</nav>
+
+			<section id="thesis">
+				<h2>1. Product Thesis</h2>
+				<p class="section-lede">
+					The project is not only a better Readwise search tool. The deeper goal is to turn a
+					personal accumulation of highlights, saved reading, podcast snippets, videos, PDFs,
+					and notes into a source of publishable thinking.
+				</p>
+
+				<div class="statement">
+					<p>
+						<strong>Ultimate goal:</strong> build a system that continuously absorbs the
+						material you care about, fills the gaps around partial highlights, understands
+						the ideas and relationships inside the corpus, and helps produce original,
+						non-repetitive content across platforms.
+					</p>
+				</div>
+
+				<div class="grid-3" style="margin-top: 16px">
+					<div class="card">
+						<h3>Personal memory</h3>
+						<p>
+							Everything important from Readwise, Reader, uploads, transcripts, and
+							manually saved material becomes searchable and connected.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Idea distillation</h3>
+						<p>
+							The system extracts the useful parts of raw material, preserves provenance,
+							and builds a knowledge graph around topics, claims, sources, and contexts.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Content production</h3>
+						<p>
+							The system uses the knowledge base to create content streams, draft posts,
+							avoid repetition, test styles, and learn from audience response.
+						</p>
+					</div>
+				</div>
+			</section>
+
+			<section id="source-model">
+				<h2>2. Real Source Model</h2>
+				<p class="section-lede">
+					The sources are not equal. Readwise is mostly manually selected signal. Reader is
+					mostly raw material that looked promising but has not been fully mined yet.
+				</p>
+
+				<table>
+					<thead>
+						<tr>
+							<th>Source</th>
+							<th>How you actually use it</th>
+							<th>What the system should infer</th>
+							<th>Processing implication</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><strong>Readwise books</strong></td>
+							<td>Manual highlights from books you read. Usually only the passages you chose, not full books.</td>
+							<td>High-intent curated signal, but incomplete coverage of the source.</td>
+							<td>Ingest as canonical highlights; optionally add full book/source expansion later where legally and technically available.</td>
+						</tr>
+						<tr>
+							<td><strong>Readwise podcasts</strong></td>
+							<td>Podcast snippets and highlights, mainly from Snipd-style workflows.</td>
+							<td>High-signal moments, but the full episode may contain missing context.</td>
+							<td>Ingest highlights now; future gap-fill should fetch or upload transcripts when available.</td>
+						</tr>
+						<tr>
+							<td><strong>Readwise from ChatGPT</strong></td>
+							<td>Occasional saved material from the Readwise ChatGPT extension.</td>
+							<td>Personal thought traces and AI-assisted summaries may enter the knowledge base.</td>
+							<td>Track provenance clearly so AI-generated notes are distinguishable from original source excerpts.</td>
+						</tr>
+						<tr>
+							<td><strong>Reader articles/videos/PDFs</strong></td>
+							<td>Material you considered useful for later curation and possible content creation, often not highlighted manually.</td>
+							<td>Raw opportunity: useful ideas are present but not yet extracted.</td>
+							<td>Automatically distill, chunk, enrich, embed, and connect to graph without requiring manual approval for every item.</td>
+						</tr>
+						<tr>
+							<td><strong>Manual uploads and URLs</strong></td>
+							<td>Extra media or documents you add directly through the app.</td>
+							<td>Intentional additions to the brain, possibly multimodal.</td>
+							<td>Route by modality: text, image, audio, video, PDF, slides, and documents.</td>
+						</tr>
+					</tbody>
+				</table>
+
+				<div class="callout">
+					<strong>Key distinction.</strong> Readwise is not just another ingestion source; it is
+					the current canonical record of what you already found valuable. Reader is the
+					backlog of material that should be mined automatically so valuable ideas do not
+					disappear just because you did not highlight them manually.
+				</div>
+			</section>
+
+			<section id="system-loop">
+				<h2>3. Desired End-to-End Loop</h2>
+				<p class="section-lede">
+					The whole product can be understood as a loop: capture sources, process them into a
+					knowledge base, use the knowledge base to generate content, then feed performance
+					and publishing history back into future planning.
+				</p>
+
+				<figure class="figure">
+					<figcaption class="figure-title">
+						<span>Figure 1</span>
+						<span>Knowledge-to-content loop</span>
+					</figcaption>
+					<svg viewBox="0 0 1180 430" role="img" aria-label="Knowledge to content loop">
+						<defs>
+							<marker
+								id="arrowhead"
+								markerWidth="10"
+								markerHeight="7"
+								refX="9"
+								refY="3.5"
+								orient="auto"
+							>
+								<polygon points="0 0, 10 3.5, 0 7" fill="#64727d" />
+							</marker>
+						</defs>
+
+						<rect class="box red" x="40" y="78" width="210" height="102" rx="8" />
+						<text class="svg-title" x="145" y="116" text-anchor="middle">Source capture</text>
+						<text class="svg-small" x="145" y="140" text-anchor="middle">Readwise, Reader, uploads</text>
+
+						<rect class="box amber" x="315" y="78" width="210" height="102" rx="8" />
+						<text class="svg-title" x="420" y="116" text-anchor="middle">Automatic processing</text>
+						<text class="svg-small" x="420" y="140" text-anchor="middle">distill, chunk, enrich, embed</text>
+
+						<rect class="box green" x="590" y="78" width="210" height="102" rx="8" />
+						<text class="svg-title" x="695" y="116" text-anchor="middle">Knowledge base</text>
+						<text class="svg-small" x="695" y="140" text-anchor="middle">Qdrant vectors + Neo4j graph</text>
+
+						<rect class="box blue" x="865" y="78" width="230" height="102" rx="8" />
+						<text class="svg-title" x="980" y="116" text-anchor="middle">Ask and mine ideas</text>
+						<text class="svg-small" x="980" y="140" text-anchor="middle">search, synthesize, find angles</text>
+
+						<rect class="box violet" x="590" y="260" width="210" height="102" rx="8" />
+						<text class="svg-title" x="695" y="298" text-anchor="middle">Content system</text>
+						<text class="svg-small" x="695" y="322" text-anchor="middle">calendar, series, drafts</text>
+
+						<rect class="box amber" x="315" y="260" width="210" height="102" rx="8" />
+						<text class="svg-title" x="420" y="298" text-anchor="middle">Publish and measure</text>
+						<text class="svg-small" x="420" y="322" text-anchor="middle">LinkedIn, X, articles, decks</text>
+
+						<path class="arrow" d="M250 129 H310" />
+						<path class="arrow" d="M525 129 H585" />
+						<path class="arrow" d="M800 129 H860" />
+						<path class="arrow blue" d="M980 180 C970 250 870 302 805 310" />
+						<path class="arrow" d="M590 310 H530" />
+						<path class="arrow green" d="M420 260 C330 220 250 214 145 184" />
+
+						<text class="svg-small" x="250" y="232" text-anchor="middle">
+							publishing history and performance become future context
+						</text>
+					</svg>
+				</figure>
+			</section>
+
+			<section id="current-system">
+				<h2>4. What The Current System Already Gives Us</h2>
+				<p class="section-lede">
+					The implemented system is already a strong foundation for the first half of the
+					vision: ingestion, processing, indexing, retrieval, graph context, and multimodal
+					understanding.
+				</p>
+
+				<div class="grid-4">
+					<div class="card">
+						<h3>Ingestion</h3>
+						<p>
+							Readwise Reader sync, Readwise highlights sync, uploads, and URL/media ingest
+							are represented through frontend routes, tRPC routers, workflow events, and
+							worker jobs.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Distillation</h3>
+						<p>
+							Reader material can be turned into candidate highlights and summaries, with
+							verbatim validation so extracted highlights stay grounded in source text.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Retrieval</h3>
+						<p>
+							The query path combines embeddings, Qdrant vector search, WRRF-style fusion,
+							reranking, graph expansion, and LLM answer synthesis with citations.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Multimodal base</h3>
+						<p>
+							Worker functions process text, audio, images, video, PDFs, slides, and
+							documents using modality-specific model services.
+						</p>
+					</div>
+				</div>
+
+				<table>
+					<thead>
+						<tr>
+							<th>Current capability</th>
+							<th>Repo evidence</th>
+							<th>Why it matters for the vision</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>Web-first app</td>
+							<td><code>services/frontend</code>, <code>services/api</code></td>
+							<td>All future creator workflows can live in the same browser UI.</td>
+						</tr>
+						<tr>
+							<td>Reader and Readwise sync</td>
+							<td><code>packages/app/src/use-cases/ingest*.ts</code>, <code>packages/clients/src/readwise</code></td>
+							<td>Brings in both raw backlog and manually curated highlights.</td>
+						</tr>
+						<tr>
+							<td>Vector and graph stores</td>
+							<td><code>packages/clients/src/qdrant</code>, <code>packages/clients/src/neo4j</code></td>
+							<td>Supports semantic search, similarity, concept exploration, and future idea clustering.</td>
+						</tr>
+						<tr>
+							<td>AI usage tracking</td>
+							<td><code>packages/shared/src/ai-pricing.ts</code>, <code>packages/app/src/utils/ai-usage-tracker.ts</code></td>
+							<td>Content generation will need cost and usage visibility as model calls grow.</td>
+						</tr>
+						<tr>
+							<td>Feedback and evaluation hooks</td>
+							<td><code>packages/app/src/feedback</code>, <code>packages/app/src/evaluation</code></td>
+							<td>These can evolve into prompt quality, content quality, and performance feedback loops.</td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section id="llm-touchpoints">
+				<h2>5. LLM and AI Touchpoints</h2>
+				<p class="section-lede">
+					The current product has several true LLM calls and several adjacent model calls.
+					Those touchpoints are the technical base for distillation, retrieval quality, and
+					later content generation.
+				</p>
+
+				<div class="grid-3">
+					<div class="card">
+						<h3>Generative LLM calls</h3>
+						<p>
+							OpenRouter-backed <code>ILLMClient</code> is used for highlight proposals,
+							answer synthesis, query rewriting, query planning, query expansion, modality
+							routing, chunk enrichment, and concept arbitration.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Embedding and reranking</h3>
+						<p>
+							Voyage creates text embeddings. ZeroEntropy reranks retrieved results. Cohere
+							adds multimodal embeddings for image-oriented content.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Media understanding</h3>
+						<p>
+							Gemini Vision, Deepgram, TwelveLabs, and Reducto convert images, audio, video,
+							and documents into searchable text or vectors.
+						</p>
+					</div>
+				</div>
+
+				<table>
+					<thead>
+						<tr>
+							<th>Touchpoint</th>
+							<th>Current purpose</th>
+							<th>Future creator use</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>generateProposals</code></td>
+							<td>Extract highlight and summary candidates from Reader items.</td>
+							<td>Mine source-backed claims, examples, and quotable fragments for post drafts.</td>
+						</tr>
+						<tr>
+							<td><code>generateAnswer</code></td>
+							<td>Synthesize answers from retrieved context and citations.</td>
+							<td>Create source-grounded outlines, article sections, and argument maps.</td>
+						</tr>
+						<tr>
+							<td>Query rewrite/plan/expand</td>
+							<td>Improve retrieval for conversational and complex queries.</td>
+							<td>Find adjacent angles, supporting examples, counterpoints, and related series ideas.</td>
+						</tr>
+						<tr>
+							<td>Chunk enrichment</td>
+							<td>Add summaries, keywords, and hypothetical questions to chunks.</td>
+							<td>Power idea inventory, topic clustering, and draft seed generation.</td>
+						</tr>
+						<tr>
+							<td>Concept arbitration</td>
+							<td>Decide whether graph concepts merge, create, or need review.</td>
+							<td>Keep content themes coherent and prevent duplicated topic clusters.</td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section id="target-behavior">
+				<h2>6. Target Operating Behavior</h2>
+				<p class="section-lede">
+					The current system contains a human approval loop. Your updated vision shifts that:
+					manual approval should not block knowledge extraction. The system should process by
+					default and reserve review for places where publishing, correctness, or taste matter.
+				</p>
+
+				<div class="status-grid">
+					<div class="status-box current">
+						<h3>Current model</h3>
+						<p>
+							Reader items can generate proposals that wait for approval. Approved
+							highlights are committed and then become part of the curated knowledge set.
+							This is strong for quality control but can slow down full-corpus coverage.
+						</p>
+					</div>
+					<div class="status-box target">
+						<h3>Target model</h3>
+						<p>
+							Every source should be processed automatically into the knowledge base:
+							chunked, enriched, embedded, and connected. Review becomes optional: used for
+							publishing to Readwise, correcting high-value summaries, or approving content drafts.
+						</p>
+					</div>
+				</div>
+
+				<figure class="figure">
+					<figcaption class="figure-title">
+						<span>Figure 2</span>
+						<span>Approval becomes a quality gate, not a processing blocker</span>
+					</figcaption>
+					<svg viewBox="0 0 1120 310" role="img" aria-label="Automatic processing with optional review gates">
+						<defs>
+							<marker
+								id="arrowhead2"
+								markerWidth="10"
+								markerHeight="7"
+								refX="9"
+								refY="3.5"
+								orient="auto"
+							>
+								<polygon points="0 0, 10 3.5, 0 7" fill="#64727d" />
+							</marker>
+						</defs>
+						<rect class="box blue" x="50" y="95" width="190" height="86" rx="8" />
+						<text class="svg-title" x="145" y="129" text-anchor="middle">New source</text>
+						<text class="svg-small" x="145" y="152" text-anchor="middle">Reader, Readwise, upload</text>
+
+						<rect class="box green" x="305" y="95" width="190" height="86" rx="8" />
+						<text class="svg-title" x="400" y="129" text-anchor="middle">Auto-process</text>
+						<text class="svg-small" x="400" y="152" text-anchor="middle">chunk, enrich, embed, graph</text>
+
+						<rect class="box violet" x="560" y="95" width="190" height="86" rx="8" />
+						<text class="svg-title" x="655" y="129" text-anchor="middle">Knowledge base</text>
+						<text class="svg-small" x="655" y="152" text-anchor="middle">usable immediately</text>
+
+						<rect class="box amber" x="815" y="42" width="220" height="82" rx="8" />
+						<text class="svg-title" x="925" y="74" text-anchor="middle">Optional review</text>
+						<text class="svg-small" x="925" y="96" text-anchor="middle">Readwise publish, corrections</text>
+
+						<rect class="box red" x="815" y="180" width="220" height="82" rx="8" />
+						<text class="svg-title" x="925" y="212" text-anchor="middle">Content approval</text>
+						<text class="svg-small" x="925" y="234" text-anchor="middle">calendar, draft, publish</text>
+
+						<path class="arrow" style="marker-end: url(#arrowhead2)" d="M240 138 H300" />
+						<path class="arrow" style="marker-end: url(#arrowhead2)" d="M495 138 H555" />
+						<path class="arrow green" style="marker-end: url(#arrowhead2)" d="M750 128 C780 118 780 84 810 83" />
+						<path class="arrow red" style="marker-end: url(#arrowhead2)" d="M750 148 C780 164 780 220 810 221" />
+					</svg>
+				</figure>
+			</section>
+
+			<section id="creator-engine">
+				<h2>7. Creator Engine Destination</h2>
+				<p class="section-lede">
+					The content layer is the missing destination layer. It should sit above Ask My Brain:
+					not only answering questions, but creating a durable publishing workflow from the
+					knowledge base.
+				</p>
+
+				<div class="grid-3">
+					<div class="card">
+						<h3>Idea inventory</h3>
+						<p>
+							Track claims, examples, quotes, frameworks, stories, contrarian takes,
+							personal opinions, and source-backed insights as reusable content atoms.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Calendar and memory</h3>
+						<p>
+							Know what was posted, when, on which platform, in what style, and how it
+							relates to prior and future posts.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Non-repetition</h3>
+						<p>
+							Avoid posting the same idea twice unless it is intentionally reframed as a
+							new angle, continuation, or platform-specific adaptation.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Platform intelligence</h3>
+						<p>
+							Track what topics perform on LinkedIn and X/Twitter, then map trending themes
+							back to the knowledge base without letting trends erase personal taste.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Style experiments</h3>
+						<p>
+							Test tones, formats, hooks, lengths, and structures while preserving a record
+							of what was tried and what performed.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Multi-format output</h3>
+						<p>
+							Generate posts, threads, LinkedIn essays, longer articles, conference talk
+							outlines, slide narratives, and reusable content series.
+						</p>
+					</div>
+				</div>
+
+				<figure class="figure">
+					<figcaption class="figure-title">
+						<span>Figure 3</span>
+						<span>Creator engine architecture layer</span>
+					</figcaption>
+					<svg viewBox="0 0 1180 520" role="img" aria-label="Creator engine architecture layer">
+						<defs>
+							<marker
+								id="arrowhead3"
+								markerWidth="10"
+								markerHeight="7"
+								refX="9"
+								refY="3.5"
+								orient="auto"
+							>
+								<polygon points="0 0, 10 3.5, 0 7" fill="#64727d" />
+							</marker>
+						</defs>
+
+						<rect class="box green" x="80" y="52" width="1020" height="88" rx="10" />
+						<text class="svg-title" x="590" y="88" text-anchor="middle">Existing knowledge layer</text>
+						<text class="svg-small" x="590" y="113" text-anchor="middle">
+							Postgres metadata + Qdrant vectors + Neo4j graph + source citations + AI usage
+						</text>
+
+						<rect class="box blue" x="80" y="205" width="210" height="86" rx="8" />
+						<text class="svg-title" x="185" y="239" text-anchor="middle">Idea miner</text>
+						<text class="svg-small" x="185" y="262" text-anchor="middle">find angles and evidence</text>
+
+						<rect class="box violet" x="350" y="205" width="210" height="86" rx="8" />
+						<text class="svg-title" x="455" y="239" text-anchor="middle">Content memory</text>
+						<text class="svg-small" x="455" y="262" text-anchor="middle">posted, planned, reused</text>
+
+						<rect class="box amber" x="620" y="205" width="210" height="86" rx="8" />
+						<text class="svg-title" x="725" y="239" text-anchor="middle">Calendar</text>
+						<text class="svg-small" x="725" y="262" text-anchor="middle">series and publishing slots</text>
+
+						<rect class="box red" x="890" y="205" width="210" height="86" rx="8" />
+						<text class="svg-title" x="995" y="239" text-anchor="middle">Draft generator</text>
+						<text class="svg-small" x="995" y="262" text-anchor="middle">platform-specific outputs</text>
+
+						<rect class="box" x="215" y="365" width="210" height="86" rx="8" />
+						<text class="svg-title" x="320" y="399" text-anchor="middle">Performance data</text>
+						<text class="svg-small" x="320" y="422" text-anchor="middle">engagement and response</text>
+
+						<rect class="box" x="485" y="365" width="210" height="86" rx="8" />
+						<text class="svg-title" x="590" y="399" text-anchor="middle">Style lab</text>
+						<text class="svg-small" x="590" y="422" text-anchor="middle">tone, hook, format tests</text>
+
+						<rect class="box" x="755" y="365" width="210" height="86" rx="8" />
+						<text class="svg-title" x="860" y="399" text-anchor="middle">Publishing targets</text>
+						<text class="svg-small" x="860" y="422" text-anchor="middle">LinkedIn, X, articles, decks</text>
+
+						<path class="arrow" style="marker-end: url(#arrowhead3)" d="M185 140 V200" />
+						<path class="arrow" style="marker-end: url(#arrowhead3)" d="M455 140 V200" />
+						<path class="arrow" style="marker-end: url(#arrowhead3)" d="M725 140 V200" />
+						<path class="arrow" style="marker-end: url(#arrowhead3)" d="M995 140 V200" />
+						<path class="arrow" style="marker-end: url(#arrowhead3)" d="M290 248 H345" />
+						<path class="arrow" style="marker-end: url(#arrowhead3)" d="M560 248 H615" />
+						<path class="arrow" style="marker-end: url(#arrowhead3)" d="M830 248 H885" />
+						<path class="arrow" style="marker-end: url(#arrowhead3)" d="M995 291 C995 340 900 340 860 360" />
+						<path class="arrow" style="marker-end: url(#arrowhead3)" d="M755 408 H700" />
+						<path class="arrow green" style="marker-end: url(#arrowhead3)" d="M320 365 C270 320 180 325 185 296" />
+						<path class="arrow blue" style="marker-end: url(#arrowhead3)" d="M590 365 C585 320 455 325 455 296" />
+					</svg>
+				</figure>
+			</section>
+
+			<section id="gap-map">
+				<h2>8. Current-to-Vision Gap Map</h2>
+				<p class="section-lede">
+					The project has the knowledge engine foundation. The next product leap is the
+					creator workflow layer plus a more automatic processing policy.
+				</p>
+
+				<table>
+					<thead>
+						<tr>
+							<th>Vision need</th>
+							<th>Current state</th>
+							<th>Gap</th>
+							<th>Likely implementation area</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>Automatic processing for all Reader items</td>
+							<td>Proposal/review flow exists; worker indexing exists.</td>
+							<td>Make auto-indexing default and review optional by source/risk policy.</td>
+							<td><code>services/workflows</code>, <code>services/worker</code>, settings UI.</td>
+						</tr>
+						<tr>
+							<td>Full-source gap filling for books and podcasts</td>
+							<td>Readwise highlights can sync; media upload/transcription exists.</td>
+							<td>Need source acquisition rules, transcript/book metadata mapping, and provenance constraints.</td>
+							<td>Readwise client, media ingest, document model, source policy docs.</td>
+						</tr>
+						<tr>
+							<td>Content memory</td>
+							<td>No first-class post/calendar tables found.</td>
+							<td>Need content items, platform variants, publish status, series links, and reuse checks.</td>
+							<td>Postgres schema, app use cases, frontend routes.</td>
+						</tr>
+						<tr>
+							<td>Non-repetition and continuity</td>
+							<td>Knowledge search can find related material.</td>
+							<td>Need similarity checks against past posts and explicit angle/version tracking.</td>
+							<td>Qdrant content index, post memory service, graph relationships.</td>
+						</tr>
+						<tr>
+							<td>Platform trends and performance</td>
+							<td>No social analytics ingestion in current repo.</td>
+							<td>Need manual or API-based metrics capture and trend-topic ingestion.</td>
+							<td>New clients, content analytics tables, dashboard views.</td>
+						</tr>
+						<tr>
+							<td>Draft generation for multiple outputs</td>
+							<td>LLM answer generation exists, but no creator-specific prompts/workflows.</td>
+							<td>Need prompt contracts for posts, articles, threads, deck outlines, and style variants.</td>
+							<td>New creator use cases, LLM prompt modules, evaluation tests.</td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section id="roadmap">
+				<h2>9. Roadmap Shape</h2>
+				<p class="section-lede">
+					This is a product roadmap, not an implementation commitment. It orders the work by
+					dependency: first ensure the brain is complete, then add creator workflows on top.
+				</p>
+
+				<div class="flow" aria-label="Vision roadmap">
+					<div class="step green">
+						<span class="step-num">1</span>
+						<h3>Corpus coverage</h3>
+						<p>Auto-process Reader, Readwise highlights, uploads, and URLs into the knowledge base.</p>
+					</div>
+					<div class="step blue">
+						<span class="step-num">2</span>
+						<h3>Source gap fill</h3>
+						<p>Add transcripts, full-source metadata, and explicit provenance for partial highlights.</p>
+					</div>
+					<div class="step violet">
+						<span class="step-num">3</span>
+						<h3>Idea inventory</h3>
+						<p>Extract claims, stories, frameworks, examples, and topic clusters as content atoms.</p>
+					</div>
+					<div class="step amber">
+						<span class="step-num">4</span>
+						<h3>Calendar</h3>
+						<p>Track planned, drafted, posted, reused, and related content across platforms.</p>
+					</div>
+					<div class="step red">
+						<span class="step-num">5</span>
+						<h3>Feedback loop</h3>
+						<p>Use performance and trend data to plan better series, angles, and style experiments.</p>
+					</div>
+				</div>
+
+				<div class="callout">
+					<strong>Strategic framing.</strong> The system's first job is to make your knowledge
+					usable. Its second job is to make your ideas publishable without flattening them
+					into generic AI content. The content engine should stay grounded in your own
+					sources, your previous posts, and your developing point of view.
+				</div>
+
+				<h3 style="margin-top: 24px">Open Product Questions</h3>
+				<table>
+					<thead>
+						<tr>
+							<th>Question</th>
+							<th>Why it matters</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>Which sources are allowed to auto-publish highlights back into Readwise?</td>
+							<td>Separates safe automatic indexing from higher-risk publishing actions.</td>
+						</tr>
+						<tr>
+							<td>Should content drafts be source-citation-first or voice/style-first?</td>
+							<td>Determines whether the creator engine optimizes for rigor, speed, or writing feel.</td>
+						</tr>
+						<tr>
+							<td>Do LinkedIn and X/Twitter share one content memory, or separate memories?</td>
+							<td>Same idea may be acceptable on both platforms, but needs angle and format tracking.</td>
+						</tr>
+						<tr>
+							<td>How much performance tracking should be automated versus manually entered?</td>
+							<td>API integrations can be fragile; manual capture may be enough for an MVP.</td>
+						</tr>
+					</tbody>
+				</table>
+
+				<h3 style="margin-top: 24px">Sources Used</h3>
+				<div class="source-list">
+					<span>Product-owner notes from this conversation</span>
+					<a href="../functional_spec_pkm_system.md">functional_spec_pkm_system.md</a>
+					<a href="../technical_spec_pkm_system.md">technical_spec_pkm_system.md</a>
+					<a href="../unified_pkm_plan_qdrant_neo4j.md">unified_pkm_plan_qdrant_neo4j.md</a>
+					<a href="../readwise_human_in_loop_distiller_project_breakdown.md">readwise_human_in_loop_distiller_project_breakdown.md</a>
+					<a href="../docs/system-overview.html">docs/system-overview.html</a>
+					<a href="../packages/app/src/ports/llm.ts">packages/app/src/ports/llm.ts</a>
+					<a href="../packages/clients/src/openrouter/llm-client.ts">packages/clients/src/openrouter/llm-client.ts</a>
+					<a href="../packages/app/src/use-cases/query.ts">packages/app/src/use-cases/query.ts</a>
+					<a href="../packages/app/src/use-cases/distill.ts">packages/app/src/use-cases/distill.ts</a>
+					<a href="../services/worker/src/pipeline/pipeline.ts">services/worker/src/pipeline/pipeline.ts</a>
+					<a href="../services/workflows/src/concept-resolver/ai-arbitration.ts">services/workflows/src/concept-resolver/ai-arbitration.ts</a>
+				</div>
+			</section>
+		</main>
+	</body>
+</html>

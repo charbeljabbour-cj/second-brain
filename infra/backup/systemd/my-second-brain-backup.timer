@@ -1,0 +1,21 @@
+[Unit]
+Description=Daily Backup Timer for my-second-brain
+Documentation=https://github.com/yourusername/my-second-brain
+Requires=my-second-brain-backup.service
+
+[Timer]
+# Run daily at 2:00 AM
+OnCalendar=daily
+OnCalendar=02:00
+
+# Run on boot if missed
+Persistent=true
+
+# Randomize start time by up to 15 minutes to avoid peak load
+RandomizedDelaySec=15min
+
+# Accuracy (how close to scheduled time)
+AccuracySec=5min
+
+[Install]
+WantedBy=timers.target

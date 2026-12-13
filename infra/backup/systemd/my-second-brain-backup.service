@@ -1,0 +1,30 @@
+[Unit]
+Description=my-second-brain Backup Service
+Documentation=https://github.com/yourusername/my-second-brain
+After=network.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/opt/my-second-brain/infra/backup
+ExecStart=/opt/my-second-brain/infra/backup/backup-all.sh
+
+# Security hardening
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/backup /tmp
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=my-second-brain-backup
+
+# Resource limits
+MemoryMax=2G
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,3 @@
+# Gap Queue automation is permissioned by source type
+
+Gap Queue items may run automatically only when the source type, credentials, and access rights make that safe. The system should aggressively automate safe retrieval and enrichment work, such as Reader HTML, public transcripts, uploaded files, parsing, transcription, graph extraction, topic synthesis, and reprocessing jobs. Manual action is reserved for copyrighted full books, inaccessible private material, missing credentials, and ambiguous source identity where automation could corrupt the KB. Whether partial source coverage is sufficient for synthesis is a system decision recorded with confidence and limitations, not a normal owner approval gate.

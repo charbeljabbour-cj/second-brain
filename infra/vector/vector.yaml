@@ -1,0 +1,80 @@
+# Vector Log Shipper Configuration
+# Collects logs from Docker containers and forwards to Loki
+
+# Data sources
+sources:
+  docker_logs:
+    type: docker_logs
+    docker_host: unix:///var/run/docker.sock
+    include_containers:
+      - msb-api
+      - msb-worker
+    include_labels:
+      - com.docker.compose.service
+
+# Transforms
+transforms:
+  parse_json:
+    type: remap
+    inputs:
+      - docker_logs
+    source: |
+      # Try to parse as JSON (pino logs)
+      parsed, err = parse_json(.message)
+      if err == null {
+        . = merge(., parsed)
+        del(.message)
+      }
+
+      # Add standard fields
+      .service = .label."com.docker.compose.service" ?? "unknown"
+      .environment = get_env_var("NODE_ENV") ?? "development"
+
+      # Extract log level
+      .level = .level ?? "info"
+
+  filter_health_checks:
+    type: filter
+    inputs:
+      - parse_json
+    condition:
+      type: vrl
+      source: |
+        # Filter out health check logs
+        !contains(string!(.message) ?? "", "/health") ?? true
+
+# Sinks
+sinks:
+  # Console output for development
+  console:
+    type: console
+    inputs:
+      - filter_health_checks
+    encoding:
+      codec: json
+    target: stdout
+
+  # Loki sink (when Loki is available)
+  loki:
+    type: loki
+    inputs:
+      - filter_health_checks
+    endpoint: http://loki:3100
+    encoding:
+      codec: json
+    labels:
+      service: "{{ service }}"
+      environment: "{{ environment }}"
+      level: "{{ level }}"
+    # Only enable when Loki is running
+    healthcheck:
+      enabled: true
+
+  # File sink for local debugging
+  file:
+    type: file
+    inputs:
+      - filter_health_checks
+    path: /var/log/vector/msb-%Y-%m-%d.log
+    encoding:
+      codec: json

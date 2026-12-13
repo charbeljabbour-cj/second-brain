@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "types": ["bun"] },
+  "include": [
+    "scripts/benchmark-knowledge.ts",
+    "scripts/run-eval.ts",
+    "packages/app/src/evaluation/__tests__/runner.test.ts",
+    "packages/clients/src/postgres/workspace.test.ts",
+    "packages/app/src/__tests__/answer-evidence.test.ts",
+    "packages/app/src/__tests__/learning.test.ts"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["MSB_API_PORT", "MSB_FRONTEND_PORT", "MSB_API_BASE_URL"]
+    },
+    "typecheck": {
+      "outputs": []
+    }
+  }
+}

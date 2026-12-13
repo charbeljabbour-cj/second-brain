@@ -1,0 +1,60 @@
+FROM python:3.11.18-slim-trixie
+
+ARG PADDLEPADDLE_VERSION=3.3.1
+ARG PADDLEOCR_VERSION=3.7.0
+ARG PADDLEX_VERSION=3.7.0
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    HOME=/opt/paddleocr \
+    PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK=1 \
+    PADDLE_PDX_ENABLE_MKLDNN_BYDEFAULT=0 \
+    PADDLE_PDX_LOCAL_FONT_FILE_PATH=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update \
+    && apt-get upgrade --yes \
+    && apt-get install --yes --no-install-recommends curl fonts-dejavu-core libgl1 libglib2.0-0 libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python -m pip install --no-cache-dir --upgrade pip \
+    && python -m pip install --no-cache-dir \
+        --index-url https://www.paddlepaddle.org.cn/packages/stable/cpu/ \
+        "paddlepaddle==${PADDLEPADDLE_VERSION}" \
+    && python -m pip install --no-cache-dir \
+        "paddleocr[doc-parser]==${PADDLEOCR_VERSION}" \
+        "paddlex[serving]==${PADDLEX_VERSION}" \
+    && python -m pip install --no-cache-dir --upgrade \
+        "pillow>=13.0.0" "certifi>=2026.10.18" "anyio>=4.14.2" "jaraco.context>=6.1.0" \
+        "protobuf>=6.33.5,<7" "setuptools>=78.1.1" "wheel>=0.46.2" \
+    && python -m pip check
+
+WORKDIR /opt/paddleocr
+COPY infra/paddleocr/PP-StructureV3.cpu.yaml /opt/paddleocr/PP-StructureV3.cpu.yaml
+COPY infra/paddleocr/smoke_test.py /opt/paddleocr/smoke_test.py
+
+# Download every enabled model during the image build. Runtime networking can
+# therefore remain private, deterministic, and free of model-source lookups.
+RUN python -c "from paddlex import create_pipeline; create_pipeline(pipeline='/opt/paddleocr/PP-StructureV3.cpu.yaml', device='cpu')"
+
+# Table orientation is initialized lazily on the first table-enabled request,
+# so pipeline construction alone does not include it in the offline image.
+RUN python -c "from paddlex import create_model; create_model(model_name='PP-LCNet_x1_0_doc_ori')"
+
+# PaddlePaddle 3.3.x currently crashes in the CPU PIR/oneDNN path for these
+# detectors. Exercise real inference at build time so a merely healthy HTTP
+# process can never mask that runtime incompatibility.
+RUN python /opt/paddleocr/smoke_test.py
+
+RUN groupadd --system paddleocr \
+    && useradd --system --gid paddleocr --home-dir /opt/paddleocr paddleocr \
+    && chown -R paddleocr:paddleocr /opt/paddleocr
+
+USER paddleocr
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=300s --retries=10 \
+    CMD curl --fail --silent http://127.0.0.1:8080/health >/dev/null || exit 1
+
+CMD ["paddlex", "--serve", "--pipeline", "/opt/paddleocr/PP-StructureV3.cpu.yaml", "--device", "cpu", "--host", "0.0.0.0", "--port", "8080"]

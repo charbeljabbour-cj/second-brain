@@ -1,0 +1,6 @@
+urls:
+  - http://msb-worker:3003/api/inngest
+  - http://msb-workflows:3002/api/inngest
+poll-interval: 60
+redis-uri: redis://msb-inngest-redis:6379
+sqlite-dir: /var/lib/inngest

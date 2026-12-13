@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleDetection": "force",
+    "jsx": "react-jsx",
+    "allowJs": true,
+
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+
+    "strict": true,
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "strictBindCallApply": true,
+    "strictPropertyInitialization": true,
+    "noImplicitAny": true,
+    "noImplicitThis": true,
+    "alwaysStrict": true,
+    "useUnknownInCatchVariables": true,
+
+    "skipLibCheck": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "exactOptionalPropertyTypes": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "paths": {
+      "@my-second-brain/shared": ["./packages/shared/src/index.ts"],
+      "@my-second-brain/shared/*": ["./packages/shared/src/*"],
+      "@my-second-brain/domain": ["./packages/domain/src/index.ts"],
+      "@my-second-brain/domain/*": ["./packages/domain/src/*"],
+      "@my-second-brain/app": ["./packages/app/src/index.ts"],
+      "@my-second-brain/app/*": ["./packages/app/src/*"],
+      "@my-second-brain/clients": ["./packages/clients/src/index.ts"],
+      "@my-second-brain/clients/*": ["./packages/clients/src/*"]
+    }
+  },
+  "exclude": ["node_modules", "dist", "out", "coverage"]
+}

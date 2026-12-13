@@ -1,0 +1,21 @@
+# Environment configuration (contains secrets)
+.env
+
+# Temporary dump files
+*.sql
+*.sql.gz
+*.cypher
+*.cypher.gz
+*.dump
+*.dump.gz
+
+# Log files
+*.log
+
+# Restic cache and temp files
+.restic-cache/
+restic-*/
+
+# Backup artifacts
+backup-*/
+restore-*/

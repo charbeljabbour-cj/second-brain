@@ -1,0 +1,1645 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>my-second-brain System Overview</title>
+		<style>
+			:root {
+				color-scheme: light;
+				--bg: #f6f4ef;
+				--paper: #fffdfa;
+				--ink: #1d2428;
+				--muted: #5e6972;
+				--line: #d9d4c9;
+				--line-strong: #b8aea0;
+				--red: #bd3f32;
+				--blue: #25698f;
+				--green: #4f7f4a;
+				--amber: #aa7020;
+				--purple: #6d5a97;
+				--slate: #33414a;
+				--code: #f0ede6;
+				--shadow: 0 18px 45px rgba(29, 36, 40, 0.08);
+			}
+
+			* {
+				box-sizing: border-box;
+			}
+
+			body {
+				margin: 0;
+				background:
+					linear-gradient(180deg, rgba(255, 253, 250, 0.88), rgba(246, 244, 239, 0.96)),
+					var(--bg);
+				color: var(--ink);
+				font-family:
+					Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+					sans-serif;
+				line-height: 1.55;
+			}
+
+			a {
+				color: var(--blue);
+				text-decoration: none;
+			}
+
+			a:hover {
+				text-decoration: underline;
+			}
+
+			code {
+				padding: 0.12rem 0.32rem;
+				border: 1px solid var(--line);
+				border-radius: 4px;
+				background: var(--code);
+				font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+				font-size: 0.9em;
+			}
+
+			.page {
+				width: min(1180px, calc(100% - 36px));
+				margin: 0 auto;
+				padding: 32px 0 72px;
+			}
+
+			.hero {
+				display: grid;
+				grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+				gap: 28px;
+				align-items: stretch;
+				padding: 30px;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: var(--paper);
+				box-shadow: var(--shadow);
+			}
+
+			.eyebrow {
+				margin: 0 0 8px;
+				color: var(--red);
+				font-size: 0.78rem;
+				font-weight: 800;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+			}
+
+			h1,
+			h2,
+			h3 {
+				line-height: 1.12;
+				letter-spacing: 0;
+			}
+
+			h1 {
+				margin: 0;
+				max-width: 880px;
+				font-size: clamp(2.25rem, 6vw, 4.8rem);
+			}
+
+			h2 {
+				margin: 0 0 12px;
+				font-size: clamp(1.6rem, 3vw, 2.4rem);
+			}
+
+			h3 {
+				margin: 0 0 8px;
+				font-size: 1.05rem;
+			}
+
+			p {
+				margin: 0;
+			}
+
+			.lede {
+				margin-top: 18px;
+				max-width: 820px;
+				color: var(--muted);
+				font-size: 1.08rem;
+			}
+
+			.meta-panel {
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+				min-width: 0;
+			}
+
+			.meta-row {
+				padding: 14px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: #fbf8f1;
+			}
+
+			.meta-label {
+				display: block;
+				margin-bottom: 4px;
+				color: var(--muted);
+				font-size: 0.76rem;
+				font-weight: 800;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+			}
+
+			.meta-value {
+				font-weight: 700;
+			}
+
+			.toc {
+				display: grid;
+				grid-template-columns: repeat(7, minmax(0, 1fr));
+				gap: 10px;
+				margin: 22px 0 0;
+			}
+
+			.toc a {
+				display: flex;
+				align-items: center;
+				min-height: 48px;
+				padding: 10px 12px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: rgba(255, 253, 250, 0.78);
+				color: var(--slate);
+				font-size: 0.9rem;
+				font-weight: 700;
+			}
+
+			section {
+				margin-top: 34px;
+				padding: 26px;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: var(--paper);
+			}
+
+			.section-lede {
+				max-width: 900px;
+				margin-bottom: 18px;
+				color: var(--muted);
+			}
+
+			.grid-2 {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 16px;
+			}
+
+			.grid-3 {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 16px;
+			}
+
+			.grid-4 {
+				display: grid;
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 14px;
+			}
+
+			.card {
+				min-width: 0;
+				padding: 16px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: #fbf8f1;
+			}
+
+			.card strong {
+				color: var(--ink);
+			}
+
+			.card p {
+				color: var(--muted);
+				font-size: 0.94rem;
+			}
+
+			.badge-row {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				margin-top: 12px;
+			}
+
+			.badge {
+				display: inline-flex;
+				align-items: center;
+				min-height: 26px;
+				padding: 4px 8px;
+				border: 1px solid var(--line-strong);
+				border-radius: 999px;
+				background: #fffdfa;
+				color: var(--slate);
+				font-size: 0.8rem;
+				font-weight: 700;
+			}
+
+			.badge.red {
+				border-color: rgba(189, 63, 50, 0.32);
+				color: var(--red);
+			}
+
+			.badge.blue {
+				border-color: rgba(37, 105, 143, 0.32);
+				color: var(--blue);
+			}
+
+			.badge.green {
+				border-color: rgba(79, 127, 74, 0.32);
+				color: var(--green);
+			}
+
+			.badge.amber {
+				border-color: rgba(170, 112, 32, 0.32);
+				color: var(--amber);
+			}
+
+			.figure {
+				margin: 18px 0 0;
+				padding: 16px;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: #fffdfa;
+				overflow-x: auto;
+			}
+
+			.figure-title {
+				display: flex;
+				justify-content: space-between;
+				gap: 16px;
+				margin-bottom: 12px;
+				color: var(--muted);
+				font-size: 0.86rem;
+				font-weight: 800;
+				letter-spacing: 0.06em;
+				text-transform: uppercase;
+			}
+
+			svg {
+				display: block;
+				width: 100%;
+				height: auto;
+			}
+
+			.box {
+				fill: #fbf8f1;
+				stroke: #b8aea0;
+				stroke-width: 1.5;
+			}
+
+			.box.red {
+				fill: #fff2ef;
+				stroke: #bd3f32;
+			}
+
+			.box.blue {
+				fill: #edf6fa;
+				stroke: #25698f;
+			}
+
+			.box.green {
+				fill: #eef7ed;
+				stroke: #4f7f4a;
+			}
+
+			.box.amber {
+				fill: #fff4df;
+				stroke: #aa7020;
+			}
+
+			.box.purple {
+				fill: #f4f1fb;
+				stroke: #6d5a97;
+			}
+
+			.svg-title {
+				fill: var(--ink);
+				font-size: 15px;
+				font-weight: 800;
+			}
+
+			.svg-small {
+				fill: var(--muted);
+				font-size: 12px;
+				font-weight: 600;
+			}
+
+			.arrow {
+				fill: none;
+				stroke: #5e6972;
+				stroke-width: 1.8;
+				marker-end: url(#arrowhead);
+			}
+
+			.arrow.red {
+				stroke: var(--red);
+			}
+
+			.arrow.blue {
+				stroke: var(--blue);
+			}
+
+			.arrow.green {
+				stroke: var(--green);
+			}
+
+			table {
+				width: 100%;
+				border-collapse: collapse;
+				margin-top: 14px;
+				font-size: 0.92rem;
+			}
+
+			th,
+			td {
+				padding: 10px 11px;
+				border: 1px solid var(--line);
+				text-align: left;
+				vertical-align: top;
+			}
+
+			th {
+				background: #f0ede6;
+				color: var(--slate);
+				font-size: 0.78rem;
+				letter-spacing: 0.06em;
+				text-transform: uppercase;
+			}
+
+			td {
+				background: #fffdfa;
+			}
+
+			.flow {
+				display: grid;
+				grid-template-columns: repeat(5, minmax(150px, 1fr));
+				gap: 10px;
+				margin-top: 16px;
+			}
+
+			.step {
+				position: relative;
+				min-height: 118px;
+				padding: 14px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: #fbf8f1;
+			}
+
+			.step::after {
+				content: "";
+				position: absolute;
+				top: 50%;
+				right: -9px;
+				width: 10px;
+				height: 2px;
+				background: var(--line-strong);
+			}
+
+			.step:last-child::after {
+				display: none;
+			}
+
+			.step-num {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				width: 26px;
+				height: 26px;
+				margin-bottom: 10px;
+				border-radius: 50%;
+				background: var(--slate);
+				color: white;
+				font-size: 0.78rem;
+				font-weight: 900;
+			}
+
+			.step.red .step-num {
+				background: var(--red);
+			}
+
+			.step.blue .step-num {
+				background: var(--blue);
+			}
+
+			.step.green .step-num {
+				background: var(--green);
+			}
+
+			.step.amber .step-num {
+				background: var(--amber);
+			}
+
+			.step.purple .step-num {
+				background: var(--purple);
+			}
+
+			.step p {
+				color: var(--muted);
+				font-size: 0.9rem;
+			}
+
+			.callout {
+				margin-top: 16px;
+				padding: 14px 16px;
+				border-left: 4px solid var(--amber);
+				background: #fff7e8;
+				color: #543b17;
+			}
+
+			.source-list {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 10px;
+				margin-top: 14px;
+			}
+
+			.source-list a {
+				display: block;
+				padding: 10px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: #fbf8f1;
+				font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+				font-size: 0.83rem;
+				word-break: break-word;
+			}
+
+			@media (max-width: 980px) {
+				.hero,
+				.grid-2,
+				.grid-3,
+				.grid-4,
+				.source-list {
+					grid-template-columns: 1fr;
+				}
+
+				.toc {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+
+				.flow {
+					grid-template-columns: 1fr;
+				}
+
+				.step::after {
+					display: none;
+				}
+
+				table {
+					display: block;
+					max-width: 100%;
+					overflow-x: auto;
+					white-space: nowrap;
+				}
+
+				th,
+				td {
+					min-width: 150px;
+				}
+			}
+
+			@media print {
+				body {
+					background: white;
+				}
+
+				.page {
+					width: 100%;
+					padding: 0;
+				}
+
+				.hero,
+				section,
+				.figure,
+				.card {
+					box-shadow: none;
+					break-inside: avoid;
+				}
+
+				.toc {
+					display: none;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main class="page">
+			<header class="hero">
+				<div>
+					<p class="eyebrow">System Overview</p>
+					<h1>my-second-brain</h1>
+					<p class="lede">
+						A web-first personal knowledge, synthesis, creator, and publishing system.
+						It turns Reader, Readwise, uploads, URLs, and multimodal sources into Source
+						Profiles, chunks, embeddings, structured Claims and Evidence, graph knowledge,
+						Knowledge Atlas Topic Pages,
+						grounded content drafts, approved publishing snapshots, scheduled posts, and
+						performance feedback that flows back into planning.
+					</p>
+					<div class="badge-row" aria-label="Primary engines">
+						<span class="badge red">Automation-first Ingestion</span>
+						<span class="badge blue">Knowledge Synthesis</span>
+						<span class="badge green">Creator Engine</span>
+						<span class="badge amber">Publishing System</span>
+					</div>
+				</div>
+				<aside class="meta-panel" aria-label="Document metadata">
+					<div class="meta-row">
+						<span class="meta-label">Generated</span>
+						<span class="meta-value">2026-07-20</span>
+					</div>
+					<div class="meta-row">
+						<span class="meta-label">Runtime Stack</span>
+						<span class="meta-value">Bun, React, Hono, tRPC, Inngest</span>
+					</div>
+					<div class="meta-row">
+						<span class="meta-label">Data Stores</span>
+						<span class="meta-value">Postgres, Qdrant, Neo4j</span>
+					</div>
+					<div class="meta-row">
+						<span class="meta-label">Primary UI</span>
+						<span class="meta-value">Web application only</span>
+					</div>
+				</aside>
+			</header>
+
+			<nav class="toc" aria-label="Contents">
+				<a href="#product-model">Product Model</a>
+				<a href="#runtime-topology">Runtime Topology</a>
+				<a href="#codebase-map">Codebase Map</a>
+				<a href="#data-model">Data Model</a>
+				<a href="#core-flows">Core Flows</a>
+				<a href="#api-surface">API Surface</a>
+				<a href="#operations">Operations</a>
+			</nav>
+
+			<section id="product-model">
+				<h2>Product Model</h2>
+				<p class="section-lede">
+					The product now spans the full vision: source-aware ingestion, corpus completion,
+					structured synthesis, a readable Knowledge Atlas, a grounded Creator Engine,
+					and approval-gated publishing automation. Retrieval remains available, but the
+					primary knowledge surface is synthesized, traceable, and reusable. Ingestion,
+					chunking, embedding, highlight extraction, Claims, Evidence, graph sync, Topic
+					resolution, Topic Pages, and safe recovery work run automatically; Review and
+					Gap Queue screens are observability and exception-handling surfaces.
+				</p>
+
+				<div class="grid-4">
+					<div class="card">
+						<h3>Profile and complete</h3>
+						<p>
+							Every source gets a Source Profile that controls processing policy. Missing
+							or partial context is represented by ranked Gap Queue work with automation
+							safety settings and safe executors.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Synthesize</h3>
+						<p>
+							Claims, Evidence, Examples, Open Questions, and Tensions preserve provenance,
+							confidence, trust state, source coverage, model metadata, prompt version,
+							and Decision Service audit records for semantic routing decisions.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Create</h3>
+						<p>
+							The Creator Engine mines grounded Content Ideas, generates drafts across
+							formats, checks Content Memory for repetition, and plans series and calendar
+							items.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Publish and learn</h3>
+						<p>
+							External posting is blocked until Publishing Approval creates an immutable
+							snapshot. Jobs schedule and post approved snapshots, then platform metrics
+							feed back into Performance Feedback and Content Memory.
+						</p>
+					</div>
+				</div>
+
+				<figure class="figure">
+					<figcaption class="figure-title">
+						<span>Figure 1</span>
+						<span>Full product loop</span>
+					</figcaption>
+					<svg viewBox="0 0 1120 300" role="img" aria-label="Full product loop">
+						<defs>
+							<marker
+								id="arrowhead"
+								markerWidth="10"
+								markerHeight="7"
+								refX="9"
+								refY="3.5"
+								orient="auto"
+							>
+								<polygon points="0 0, 10 3.5, 0 7" fill="#5e6972" />
+							</marker>
+						</defs>
+						<rect class="box red" x="35" y="78" width="190" height="105" rx="8" />
+						<text class="svg-title" x="130" y="118" text-anchor="middle">Sources</text>
+						<text class="svg-small" x="130" y="142" text-anchor="middle">Reader, Readwise, media</text>
+
+						<rect class="box amber" x="270" y="78" width="190" height="105" rx="8" />
+						<text class="svg-title" x="365" y="118" text-anchor="middle">Source Profiles</text>
+						<text class="svg-small" x="365" y="142" text-anchor="middle">coverage + Gap Queue</text>
+
+						<rect class="box green" x="505" y="78" width="190" height="105" rx="8" />
+						<text class="svg-title" x="600" y="118" text-anchor="middle">Knowledge Atlas</text>
+						<text class="svg-small" x="600" y="142" text-anchor="middle">Claims, Evidence, Topics</text>
+
+						<rect class="box blue" x="740" y="78" width="170" height="105" rx="8" />
+						<text class="svg-title" x="825" y="118" text-anchor="middle">Creator</text>
+						<text class="svg-small" x="825" y="142" text-anchor="middle">Ideas, Drafts, Calendar</text>
+
+						<rect class="box purple" x="955" y="78" width="135" height="105" rx="8" />
+						<text class="svg-title" x="1022" y="118" text-anchor="middle">Publish</text>
+						<text class="svg-small" x="1022" y="142" text-anchor="middle">approval + metrics</text>
+
+						<path class="arrow" d="M225 130 H265" />
+						<path class="arrow" d="M460 130 H500" />
+						<path class="arrow" d="M695 130 H735" />
+						<path class="arrow" d="M910 130 H950" />
+						<path class="arrow blue" d="M1022 184 C1000 254 240 254 130 186" />
+						<text class="svg-small" x="555" y="263" text-anchor="middle">
+							performance, audit signals, and new gaps feed future synthesis and content planning
+						</text>
+					</svg>
+				</figure>
+			</section>
+
+			<section id="runtime-topology">
+				<h2>Runtime Topology</h2>
+				<p class="section-lede">
+					The active runtime is a Bun workspace with four application services. The API is
+					the browser-facing boundary. Workflows run source sync, synthesis refresh, Gap
+					Queue automation, publishing, and metrics jobs. Worker services handle indexing
+					and multimodal processing.
+				</p>
+
+				<figure class="figure">
+					<figcaption class="figure-title">
+						<span>Figure 2</span>
+						<span>Services, stores, and external systems</span>
+					</figcaption>
+					<svg viewBox="0 0 1180 640" role="img" aria-label="Runtime topology">
+						<defs>
+							<marker
+								id="arrowhead2"
+								markerWidth="10"
+								markerHeight="7"
+								refX="9"
+								refY="3.5"
+								orient="auto"
+							>
+								<polygon points="0 0, 10 3.5, 0 7" fill="#5e6972" />
+							</marker>
+						</defs>
+						<rect class="box blue" x="45" y="70" width="210" height="100" rx="8" />
+						<text class="svg-title" x="150" y="111" text-anchor="middle">Frontend</text>
+						<text class="svg-small" x="150" y="135" text-anchor="middle">React + Vite SPA</text>
+
+						<rect class="box red" x="350" y="70" width="230" height="100" rx="8" />
+						<text class="svg-title" x="465" y="111" text-anchor="middle">API</text>
+						<text class="svg-small" x="465" y="135" text-anchor="middle">Hono + tRPC + uploads</text>
+
+						<rect class="box purple" x="700" y="50" width="190" height="82" rx="8" />
+						<text class="svg-title" x="795" y="83" text-anchor="middle">Workflows</text>
+						<text class="svg-small" x="795" y="106" text-anchor="middle">sync, synthesis, publishing</text>
+
+						<rect class="box green" x="700" y="170" width="190" height="82" rx="8" />
+						<text class="svg-title" x="795" y="203" text-anchor="middle">Worker</text>
+						<text class="svg-small" x="795" y="226" text-anchor="middle">index + multimodal jobs</text>
+
+						<rect class="box amber" x="975" y="105" width="155" height="92" rx="8" />
+						<text class="svg-title" x="1052" y="140" text-anchor="middle">Inngest</text>
+						<text class="svg-small" x="1052" y="164" text-anchor="middle">event runner</text>
+
+						<rect class="box" x="85" y="350" width="170" height="88" rx="8" />
+						<text class="svg-title" x="170" y="383" text-anchor="middle">Postgres</text>
+						<text class="svg-small" x="170" y="407" text-anchor="middle">metadata + audit tables</text>
+
+						<rect class="box" x="320" y="350" width="170" height="88" rx="8" />
+						<text class="svg-title" x="405" y="383" text-anchor="middle">Qdrant</text>
+						<text class="svg-small" x="405" y="407" text-anchor="middle">named vectors + sparse</text>
+
+						<rect class="box" x="555" y="350" width="170" height="88" rx="8" />
+						<text class="svg-title" x="640" y="383" text-anchor="middle">Neo4j</text>
+						<text class="svg-small" x="640" y="407" text-anchor="middle">concept graph</text>
+
+						<rect class="box red" x="830" y="340" width="255" height="108" rx="8" />
+						<text class="svg-title" x="958" y="374" text-anchor="middle">External APIs</text>
+						<text class="svg-small" x="958" y="398" text-anchor="middle">
+							Readwise, Snipd, LinkedIn, OpenRouter,
+						</text>
+						<text class="svg-small" x="958" y="418" text-anchor="middle">
+							Voyage, ZeroEntropy, Deepgram,
+						</text>
+						<text class="svg-small" x="958" y="438" text-anchor="middle">
+							Gemini, Cohere, Reducto, TwelveLabs
+						</text>
+
+						<rect class="box" x="85" y="505" width="1000" height="72" rx="8" />
+						<text class="svg-title" x="585" y="537" text-anchor="middle">
+							Shared workspace packages
+						</text>
+						<text class="svg-small" x="585" y="561" text-anchor="middle">
+							domain entities and services · application use cases and ports · clients · shared
+							result/errors/env/telemetry
+						</text>
+
+						<path class="arrow" style="marker-end: url(#arrowhead2)" d="M255 120 H345" />
+						<path class="arrow" style="marker-end: url(#arrowhead2)" d="M580 105 H695" />
+						<path class="arrow" style="marker-end: url(#arrowhead2)" d="M580 140 C635 140 635 211 695 211" />
+						<path class="arrow" style="marker-end: url(#arrowhead2)" d="M890 91 C930 91 935 133 970 133" />
+						<path class="arrow" style="marker-end: url(#arrowhead2)" d="M890 211 C930 211 935 169 970 169" />
+						<path class="arrow" style="marker-end: url(#arrowhead2)" d="M465 170 C465 265 170 265 170 345" />
+						<path class="arrow" style="marker-end: url(#arrowhead2)" d="M465 170 C465 260 405 270 405 345" />
+						<path class="arrow" style="marker-end: url(#arrowhead2)" d="M465 170 C465 265 640 270 640 345" />
+						<path class="arrow" style="marker-end: url(#arrowhead2)" d="M795 252 C795 292 405 300 405 345" />
+						<path class="arrow" style="marker-end: url(#arrowhead2)" d="M795 252 C795 302 640 306 640 345" />
+						<path class="arrow" style="marker-end: url(#arrowhead2)" d="M795 252 C805 310 900 310 958 335" />
+						<path class="arrow" style="marker-end: url(#arrowhead2)" d="M580 120 C780 120 760 310 884 340" />
+					</svg>
+				</figure>
+
+				<table>
+					<thead>
+						<tr>
+							<th>Service</th>
+							<th>Primary job</th>
+							<th>Main dependencies</th>
+							<th>Health path</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>services/frontend</code></td>
+							<td>Browser interface for ingest, review, search, ask, graph, documents, Knowledge Atlas, Gap Queue, synthesis, Creator, publishing, and stats.</td>
+							<td>React, TanStack Router, tRPC React, Clerk, Nginx in production.</td>
+							<td><code>/health</code> in frontend container.</td>
+						</tr>
+						<tr>
+							<td><code>services/api</code></td>
+							<td>Authenticated Hono/tRPC boundary for uploads, Reader webhooks, source profiles, synthesis, Creator, publishing, and metrics.</td>
+							<td>App use cases, Postgres repositories, Qdrant, Neo4j, AI/API clients, publishing adapters.</td>
+							<td><code>/api/health</code> and <code>/health</code> middleware.</td>
+						</tr>
+						<tr>
+							<td><code>services/workflows</code></td>
+							<td>Reader/highlight sync, proposal generation, Gap Queue runner, Topic Page refresh, graph canonicalization, publishing runner, metrics runner.</td>
+							<td>Inngest, Readwise, OpenRouter, Voyage, ZeroEntropy, repositories, publishing adapters.</td>
+							<td><code>/health</code>.</td>
+						</tr>
+						<tr>
+							<td><code>services/worker</code></td>
+							<td>Document indexing, chunk enrichment, embeddings, media processing, cleanup.</td>
+							<td>Inngest, Qdrant, Neo4j, Deepgram, Gemini, Cohere, Reducto, Voyage.</td>
+							<td><code>/health</code>.</td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section id="codebase-map">
+				<h2>Codebase Map</h2>
+				<p class="section-lede">
+					The repo is organized around clean architecture. Domain code is pure. Application
+					code depends on domain and ports. Clients implement ports. Services wire the
+					real dependency graph and expose HTTP, UI, and job runners.
+				</p>
+
+				<div class="grid-4">
+					<div class="card">
+						<h3><code>packages/domain</code></h3>
+						<p>
+							Entities, enums, chunking, verbatim validation, sparse vectors, WRRF,
+							modality routing, concepts, Source Profile policy, Gap Queue rules,
+							synthesis trust rules, Creator planning, and publishing gates.
+						</p>
+					</div>
+					<div class="card">
+						<h3><code>packages/app</code></h3>
+						<p>
+							Use cases for ingest, distill, indexing, query, Source Profiles, Gap Queue,
+							synthesis, Knowledge Atlas, Creator, Research Radar, publishing, metrics,
+							feedback, evaluation, and repository/client ports.
+						</p>
+					</div>
+					<div class="card">
+						<h3><code>packages/clients</code></h3>
+						<p>
+							Adapters for Postgres, Readwise, OpenRouter, Voyage, ZeroEntropy, Qdrant,
+							Neo4j, Deepgram, Gemini, Cohere, Reducto, TwelveLabs.
+						</p>
+					</div>
+					<div class="card">
+						<h3><code>packages/shared</code></h3>
+						<p>
+							Result helpers, error helpers, logger, typed env access, pricing metadata,
+							and OpenTelemetry metrics/tracing setup.
+						</p>
+					</div>
+				</div>
+
+				<figure class="figure">
+					<figcaption class="figure-title">
+						<span>Figure 3</span>
+						<span>Dependency direction</span>
+					</figcaption>
+					<svg viewBox="0 0 1080 280" role="img" aria-label="Clean architecture dependency direction">
+						<defs>
+							<marker
+								id="arrowhead3"
+								markerWidth="10"
+								markerHeight="7"
+								refX="9"
+								refY="3.5"
+								orient="auto"
+							>
+								<polygon points="0 0, 10 3.5, 0 7" fill="#5e6972" />
+							</marker>
+						</defs>
+						<rect class="box green" x="55" y="82" width="190" height="105" rx="8" />
+						<text class="svg-title" x="150" y="123" text-anchor="middle">Domain</text>
+						<text class="svg-small" x="150" y="148" text-anchor="middle">pure rules and types</text>
+
+						<rect class="box blue" x="315" y="82" width="190" height="105" rx="8" />
+						<text class="svg-title" x="410" y="123" text-anchor="middle">Application</text>
+						<text class="svg-small" x="410" y="148" text-anchor="middle">use cases + ports</text>
+
+						<rect class="box amber" x="575" y="82" width="190" height="105" rx="8" />
+						<text class="svg-title" x="670" y="123" text-anchor="middle">Clients</text>
+						<text class="svg-small" x="670" y="148" text-anchor="middle">adapters and repositories</text>
+
+						<rect class="box red" x="835" y="82" width="190" height="105" rx="8" />
+						<text class="svg-title" x="930" y="123" text-anchor="middle">Services</text>
+						<text class="svg-small" x="930" y="148" text-anchor="middle">HTTP, UI, jobs, deploy</text>
+
+						<path class="arrow" style="marker-end: url(#arrowhead3)" d="M835 135 H770" />
+						<path class="arrow" style="marker-end: url(#arrowhead3)" d="M575 135 H510" />
+						<path class="arrow" style="marker-end: url(#arrowhead3)" d="M315 135 H250" />
+
+						<text class="svg-small" x="540" y="226" text-anchor="middle">
+							Inner layers do not import outer layers. Runtime wiring happens at the service edge.
+						</text>
+					</svg>
+				</figure>
+
+				<table>
+					<thead>
+						<tr>
+							<th>Area</th>
+							<th>Important files</th>
+							<th>Why it matters</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>tRPC API surface</td>
+							<td><code>services/api/src/routers/*.ts</code></td>
+							<td>Defines browser-facing procedures for ingest, distill, index, query, feedback, community, documents, Gap Queue, synthesis, Knowledge Atlas, Creator, publishing, and events.</td>
+						</tr>
+						<tr>
+							<td>Use cases</td>
+							<td><code>packages/app/src/use-cases/*.ts</code></td>
+							<td>Contains the core behavior independent of Hono, React, and concrete clients.</td>
+						</tr>
+						<tr>
+							<td>Domain rules</td>
+							<td><code>packages/domain/src/entities/*.ts</code>, <code>packages/domain/src/services/*.ts</code></td>
+							<td>Chunking, verbatim checks, WRRF fusion, sparse vector generation, Source Profile classification, Gap Queue eligibility, synthesis quality, Creator reuse, and publishing approval rules.</td>
+						</tr>
+						<tr>
+							<td>Worker pipelines</td>
+							<td><code>services/worker/src/pipeline</code>, <code>services/worker/src/inngest/functions</code></td>
+							<td>Transforms source documents and media into indexed retrieval artifacts.</td>
+						</tr>
+						<tr>
+							<td>Deploy</td>
+							<td><code>infra/docker-compose*.yml</code>, <code>infra/Dockerfile</code></td>
+							<td>Defines local stack, Dokploy split stacks, migrations, Inngest, and monitoring.</td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section id="data-model">
+				<h2>Data Model</h2>
+				<p class="section-lede">
+					Postgres is the system of record for documents, proposals, review decisions,
+					Source Profiles, Gap Queue items, synthesis objects, Topic Pages, Creator
+					objects, Publishing Approval snapshots, publishing jobs, performance feedback,
+					audit events, workflow runs, AI usage, embedding cache references, and indexing
+					jobs. Qdrant stores retrieval and similarity points. Neo4j stores graph nodes
+					and edges for source, topic, claim, evidence, concept, and content relationships.
+				</p>
+
+				<figure class="figure">
+					<figcaption class="figure-title">
+						<span>Figure 4</span>
+						<span>Storage responsibilities</span>
+					</figcaption>
+					<svg viewBox="0 0 1120 520" role="img" aria-label="Storage responsibilities diagram">
+						<defs>
+							<marker
+								id="arrowhead4"
+								markerWidth="10"
+								markerHeight="7"
+								refX="9"
+								refY="3.5"
+								orient="auto"
+							>
+								<polygon points="0 0, 10 3.5, 0 7" fill="#5e6972" />
+							</marker>
+						</defs>
+						<rect class="box" x="50" y="48" width="330" height="390" rx="10" />
+						<text class="svg-title" x="215" y="84" text-anchor="middle">Postgres</text>
+						<rect class="box blue" x="88" y="112" width="255" height="50" rx="6" />
+						<text class="svg-title" x="216" y="143" text-anchor="middle">documents + profiles</text>
+						<rect class="box amber" x="88" y="180" width="255" height="50" rx="6" />
+						<text class="svg-title" x="216" y="211" text-anchor="middle">Gap Queue + synthesis</text>
+						<rect class="box amber" x="88" y="248" width="120" height="50" rx="6" />
+						<text class="svg-title" x="148" y="279" text-anchor="middle">Topic Pages</text>
+						<rect class="box red" x="223" y="248" width="120" height="50" rx="6" />
+						<text class="svg-title" x="283" y="279" text-anchor="middle">Creator</text>
+						<rect class="box green" x="88" y="316" width="120" height="50" rx="6" />
+						<text class="svg-title" x="148" y="347" text-anchor="middle">publishing</text>
+						<rect class="box green" x="223" y="316" width="120" height="50" rx="6" />
+						<text class="svg-title" x="283" y="347" text-anchor="middle">feedback</text>
+						<rect class="box purple" x="88" y="384" width="120" height="50" rx="6" />
+						<text class="svg-title" x="148" y="415" text-anchor="middle">ai_usage</text>
+						<rect class="box purple" x="223" y="384" width="120" height="50" rx="6" />
+						<text class="svg-title" x="283" y="415" text-anchor="middle">events/jobs</text>
+
+						<rect class="box" x="470" y="76" width="260" height="315" rx="10" />
+						<text class="svg-title" x="600" y="112" text-anchor="middle">Qdrant</text>
+						<text class="svg-small" x="600" y="139" text-anchor="middle">collection: my_second_brain</text>
+						<rect class="box blue" x="510" y="170" width="180" height="42" rx="6" />
+						<text class="svg-title" x="600" y="197" text-anchor="middle">text_dense</text>
+						<rect class="box green" x="510" y="224" width="180" height="42" rx="6" />
+						<text class="svg-title" x="600" y="251" text-anchor="middle">image_dense</text>
+						<rect class="box amber" x="510" y="278" width="180" height="42" rx="6" />
+						<text class="svg-title" x="600" y="305" text-anchor="middle">video_scene</text>
+						<rect class="box red" x="510" y="332" width="180" height="42" rx="6" />
+						<text class="svg-title" x="600" y="359" text-anchor="middle">audio_text + sparse</text>
+
+						<rect class="box" x="820" y="88" width="250" height="260" rx="10" />
+						<text class="svg-title" x="945" y="124" text-anchor="middle">Neo4j</text>
+						<text class="svg-small" x="945" y="151" text-anchor="middle">Document, Chunk, Highlight,</text>
+						<text class="svg-small" x="945" y="171" text-anchor="middle">Topic, Claim, Evidence, Content</text>
+						<rect class="box green" x="858" y="208" width="174" height="44" rx="6" />
+						<text class="svg-title" x="945" y="236" text-anchor="middle">HAS_CHUNK</text>
+						<rect class="box amber" x="858" y="266" width="174" height="44" rx="6" />
+						<text class="svg-title" x="945" y="294" text-anchor="middle">MENTIONS / RELATED_TO</text>
+
+						<path class="arrow" style="marker-end: url(#arrowhead4)" d="M343 137 H465" />
+						<path class="arrow" style="marker-end: url(#arrowhead4)" d="M343 273 C420 273 420 234 465 224" />
+						<path class="arrow" style="marker-end: url(#arrowhead4)" d="M730 220 H815" />
+						<path class="arrow" style="marker-end: url(#arrowhead4)" d="M730 302 H815" />
+					</svg>
+				</figure>
+
+				<table>
+					<thead>
+						<tr>
+							<th>Entity</th>
+							<th>Lifecycle purpose</th>
+							<th>Key statuses or shapes</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>documents</code></td>
+							<td>Source and processed content metadata for text, audio, image, video, and document modalities.</td>
+							<td><code>queued</code>, <code>proposing</code>, <code>awaiting_approval</code>, <code>committed</code>, <code>skipped</code>, <code>error</code>.</td>
+						</tr>
+						<tr>
+							<td><code>source_profiles</code> and <code>gap_queue_items</code></td>
+							<td>Source completeness, origin, trust, claim policy, missing context, automation safety, priority, and audit trail.</td>
+							<td>Completeness includes complete, partial, transcript-only, metadata-only, missing-source, and unknown; gaps are open, deferred, resolved, or dismissed.</td>
+						</tr>
+						<tr>
+							<td><code>claims</code>, <code>evidence_records</code>, and <code>synthesis_insights</code></td>
+							<td>Structured knowledge extracted from source-backed content with provenance and review state.</td>
+							<td>Claims use draft, supported, reviewed, weak, conflicted, and deprecated trust states; insights include examples, open questions, and tensions.</td>
+						</tr>
+						<tr>
+							<td><code>topics</code>, <code>topic_aliases</code>, and <code>topic_relations</code></td>
+							<td>Topic Registry records granular observed labels while promoting stable superset Topics as frozen anchors for future synthesis.</td>
+							<td>Statuses include candidate, canonical, frozen, and merged; structured LLM decisions freeze broad evidence-backed labels, while variants remain linked as narrower, close-match, or related Topics.</td>
+						</tr>
+						<tr>
+							<td><code>topic_pages</code></td>
+							<td>Versioned Knowledge Atlas synthesis for topics, including key points, source quality, related topics, stale markers, and citations.</td>
+							<td>High-value topics refresh continuously; other Topic Pages can be generated on demand.</td>
+						</tr>
+						<tr>
+							<td><code>content_ideas</code>, <code>content_drafts</code>, <code>content_memory_items</code></td>
+							<td>Grounded Creator Engine objects linking Topics, Claims, Evidence, Examples, Open Questions, Tensions, drafts, versions, reuse checks, and continuation signals.</td>
+							<td>Ideas move through generated, saved, rejected, merged, archived; drafts keep versions and review requirements.</td>
+						</tr>
+						<tr>
+							<td><code>content_series</code> and <code>content_calendar_items</code></td>
+							<td>Editorial planning, series sequence, platform mix, calendar status, approval state, and claim reuse over time.</td>
+							<td>Calendar status tracks selected, drafting, ready for review, approved, scheduled, published, archived, and blocked states.</td>
+						</tr>
+						<tr>
+							<td><code>publish_snapshots</code>, <code>publishing_jobs</code>, and <code>publishing_platform_accounts</code></td>
+							<td>Immutable Publishing Approval snapshots, platform account state, validation previews, scheduled jobs, retries, idempotency, platform IDs, URLs, and event logs.</td>
+							<td>Posting is allowed only for approved snapshots; jobs are scheduled, posting, retrying, posted, failed, or cancelled.</td>
+						</tr>
+						<tr>
+							<td><code>content_performance_feedback</code> and <code>research_radar_items</code></td>
+							<td>Manual, CSV, and platform-imported learning signals plus external trend intake mapped to owned Topics, Claims, Evidence, and Open Questions.</td>
+							<td>Performance can target publish snapshots, ideas, drafts, angles, topics, claims, or series; trends are unmapped, weak, mapped, or strong.</td>
+						</tr>
+						<tr>
+							<td><code>proposals</code></td>
+							<td>LLM-generated candidate highlights, summaries, suggested tags, concepts, and model metadata.</td>
+							<td>Candidate arrays with char offsets, text hash, confidence, rationale, tags, and concepts.</td>
+						</tr>
+						<tr>
+							<td><code>approvals</code> and <code>rejections</code></td>
+							<td>Human review decisions plus structured rejection reasons for prompt improvement.</td>
+							<td><code>pending</code>, <code>approved</code>, <code>rejected</code>, <code>edited</code>.</td>
+						</tr>
+						<tr>
+							<td><code>events</code> and <code>runs</code></td>
+							<td>Audit trail and workflow execution history.</td>
+							<td>Ingest, proposals, publish, index, graph, question, and answer events.</td>
+						</tr>
+						<tr>
+							<td><code>indexing_jobs</code> and <code>embeddings_cache</code></td>
+							<td>Progress tracking and deduplication for expensive embedding work.</td>
+							<td><code>pending</code>, <code>chunking</code>, <code>embedding</code>, <code>storing</code>, <code>completed</code>, <code>failed</code>.</td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section id="core-flows">
+				<h2>Core Flows</h2>
+				<p class="section-lede">
+					The main system behavior is easier to understand as eight pipelines: ingestion,
+					Knowledge Assembly, media processing, indexing, retrieval, knowledge synthesis,
+					Creator Engine planning, and approval-gated publishing with performance learning.
+				</p>
+
+				<h3>1. Reader and Highlights Sync</h3>
+				<div class="flow" aria-label="Reader and highlights sync flow">
+					<div class="step red">
+						<span class="step-num">1</span>
+						<h3>Trigger</h3>
+						<p>Reader tags and manual API actions trigger immediately; Readwise highlights also poll every 15 minutes from the last successful persisted run watermark, with boundary overlap.</p>
+					</div>
+					<div class="step red">
+						<span class="step-num">2</span>
+						<h3>Fetch</h3>
+						<p>Reader sync uses <code>manual_tag</code> by default, or <code>automatic_tag</code> when enabled. Readwise sync uses the paginated export API.</p>
+					</div>
+					<div class="step amber">
+						<span class="step-num">3</span>
+						<h3>Advance</h3>
+						<p>Reader tags move through <code>msb:new</code>, <code>msb:processing</code>, and done tags.</p>
+					</div>
+					<div class="step green">
+						<span class="step-num">4</span>
+						<h3>Upsert</h3>
+						<p>Documents and Readwise highlight collections upsert idempotently into Postgres; changed collections rerun Knowledge Assembly.</p>
+					</div>
+					<div class="step blue">
+						<span class="step-num">5</span>
+						<h3>Route</h3>
+						<p>Tag and highlight ingestion emits <code>pkm/source.ready_for_synthesis</code> and enters Knowledge Assembly without an approval gate.</p>
+					</div>
+				</div>
+
+				<table>
+					<thead>
+						<tr>
+							<th>Reader mode</th>
+							<th>Trigger</th>
+							<th>State tags</th>
+							<th>Downstream behavior</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>manual_tag</code> (default)</td>
+							<td><code>msb:manual-trigger</code> or legacy <code>process</code>.</td>
+							<td><code>msb:processing</code> to <code>msb:manual-done</code>.</td>
+							<td>Full Knowledge Assembly: raw chunks, embeddings, optional highlights, synthesis, graph sync, and Topic Pages.</td>
+						</tr>
+					<tr>
+							<td><code>automatic_tag</code> (non-default)</td>
+							<td>Unprocessed Reader items in configured locations.</td>
+							<td><code>msb:new</code> to <code>msb:processing</code> to <code>msb:done</code>.</td>
+							<td>Same full Knowledge Assembly path as manual tag mode.</td>
+						</tr>
+						<tr>
+							<td>Readwise and Snipd highlights</td>
+							<td>Scheduled 15-minute export sync, manual full sync, or targeted Readwise book ID.</td>
+							<td>No approval state. Imported selections are immutable <code>user_highlight</code> knowledge records.</td>
+							<td>Preserves and embeds the owner's highlights, notes, saved-snip transcripts, timestamps, links, and tags while also generating separate <code>system_highlight</code> records. Generated Readwise highlights carry tag and note markers so they cannot feed back into ingestion. When Snipd is connected, the system also imports the episode note and AI description. Full-transcript acquisition prefers authenticated Snipd GraphQL, then Podcasting 2.0 RSS or publisher captions; Deepgram is used only when no existing transcript is available.</td>
+						</tr>
+						<tr>
+							<td>Readwise books with highlights only</td>
+							<td>Readwise sync creates the canonical <code>readwise_book_*</code> source immediately; the Book Queue exposes an optional owned EPUB, PDF, DOCX, or PPTX attachment.</td>
+							<td><code>highlights_only</code> to <code>queued</code> to <code>processing</code> to <code>completed</code>, with retryable <code>failed</code> state.</td>
+							<td>User highlights take a curated-index fast lane at sync completion, so they are embedded as partial high-intent knowledge without waiting for the slower synthesis queue or for the book. Attaching an owned full source enriches the same document: EPUB follows spine and chapter structure locally; PDF, DOCX, and PPTX use Reducto for structured extraction and visuals. Both paths then use canonical structure-aware token chunking, embeddings, generated <code>system_highlight</code> records, graph extraction, topic resolution, and Atlas synthesis. Later Readwise syncs replace only the imported-highlight appendix and never overwrite the attached source.</td>
+						</tr>
+						<tr>
+							<td><code>msb:remove</code></td>
+							<td>Any previously done or manually done Reader item.</td>
+							<td><code>msb:remove</code> to <code>msb:removed</code>.</td>
+							<td>Deletes Postgres document rows, Qdrant vectors, and Neo4j document nodes.</td>
+						</tr>
+					</tbody>
+				</table>
+
+				<h3 style="margin-top: 28px">2. Knowledge Assembly and Optional Review Diagnostics</h3>
+				<div class="flow" aria-label="Knowledge Assembly and optional review diagnostics flow">
+					<div class="step blue">
+						<span class="step-num">1</span>
+						<h3>Assemble</h3>
+						<p><code>pkm/source.ready_for_synthesis</code> converges Reader, Readwise, uploads, audio, video, image, and parsed documents.</p>
+					</div>
+					<div class="step green">
+						<span class="step-num">2</span>
+						<h3>Index</h3>
+						<p>Raw source chunks are embedded first. Imported <code>user_highlight</code> and generated <code>system_highlight</code> records are embedded separately and both connect to the source document in Neo4j. Correlation-level indexing idempotency and normalized-text highlight keys prevent retries from duplicating vectors.</p>
+					</div>
+					<div class="step amber">
+						<span class="step-num">3</span>
+						<h3>Decide</h3>
+						<p>The Decision Service handles semantic touchpoints with maintained prompts, model choice, JSON schemas, confidence, rationale, and audit records.</p>
+					</div>
+					<div class="step red">
+						<span class="step-num">4</span>
+						<h3>Synthesize</h3>
+						<p>Claims, Evidence, Examples, Open Questions, Tensions, graph relationships, and topic resolutions are created automatically.</p>
+					</div>
+					<div class="step blue">
+						<span class="step-num">5</span>
+						<h3>Observe</h3>
+						<p>Review remains available for diagnostics and legacy curated commits; it is not part of the normal ingestion path.</p>
+					</div>
+				</div>
+				<p class="callout">
+						Readwise book highlights are useful immediately and remain separately typed
+						<code>user_highlight</code> records. Because copyrighted full-book material cannot
+						be acquired automatically, Book Queue is an explicit ownership boundary rather
+						than an approval gate. The owner may attach a lawful EPUB, PDF, DOCX, or PPTX at
+						any time. Processing updates the existing Readwise book document in place, changes
+						its Source Profile from partial to complete, and prevents duplicate text embeddings
+						by handing extracted text to the shared canonical indexer exactly once.
+				</p>
+
+				<p class="callout">
+						Snipd's Obsidian export supplies episode metadata, AI description, notes, links,
+						and transcript spans for saved snips. When authenticated transcript access is
+						configured, the system refreshes a short-lived Firebase ID token and obtains the
+						complete word-timed transcript, speaker mappings, and chapters from Snipd GraphQL.
+						If that optional integration is unavailable, the system checks Podcasting 2.0 RSS
+						transcripts and publisher captions before considering Deepgram. The owner's Snipd
+						and Readwise highlights remain separate from generated highlights, while the full
+						transcript renders Snipd chapter titles as chunker-visible Markdown section boundaries,
+						retaining each chapter name on its chunk and vector payload before it passes through the
+						same structure-aware, token-based chunking, embedding, graph, and synthesis pipeline as
+						articles and video transcripts. Transcript chunks are cleaned
+						by the configured structured-output LLM before enrichment and embedding; low-confidence
+						or meaning-changing rewrites fall back to the original text, and changed chunks retain
+						their raw text and normalization decision for audit. Voyage requests are grouped below
+						a 6K exact-token ceiling using the model's Hugging Face tokenizer (with an estimated
+						fallback) and paced across 61-second windows, so the same pipeline
+						works with the provider's reduced 10K TPM tier without dropping transcript chunks.
+						Sources remain truthfully marked
+						as snippet-transcript coverage when no complete transcript can be acquired.
+				</p>
+
+				<h3 style="margin-top: 28px">3. Browser Upload and Multimodal Processing</h3>
+				<table>
+					<thead>
+						<tr>
+							<th>Modality</th>
+							<th>Worker path</th>
+							<th>Processing result</th>
+							<th>Retrieval vector</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>Text article</td>
+							<td>Raw index pipeline and embedded image processor.</td>
+							<td>Chunks, optional chunk enrichment, embedded-image descriptions.</td>
+							<td><code>text_dense</code> and <code>sparse</code>; image assets may add <code>image_dense</code>.</td>
+						</tr>
+						<tr>
+							<td>Audio</td>
+							<td><code>process-audio.ts</code>.</td>
+							<td>Existing Snipd, RSS, or publisher transcript when available; otherwise Deepgram transcript and speaker segments. The transcript is merged with source notes and highlights; Snipd chapters become structural section boundaries, then canonical token chunking and conservative structured-output cleanup run in Knowledge Assembly.</td>
+							<td><code>text_dense</code> and <code>sparse</code> through the shared raw-text index.</td>
+						</tr>
+						<tr>
+							<td>Image</td>
+							<td><code>process-image.ts</code>.</td>
+							<td>Gemini description, OCR text, objects, content summary.</td>
+							<td><code>text_dense</code> and <code>image_dense</code>.</td>
+						</tr>
+						<tr>
+							<td>Video</td>
+							<td><code>process-video.ts</code>.</td>
+							<td>TwelveLabs scene embeddings plus Reader's enhanced transcript when available; Deepgram is the fallback for media without an existing transcript.</td>
+							<td><code>video_scene</code> and <code>audio_text</code>.</td>
+						</tr>
+						<tr>
+							<td>PDF/DOCX/PPTX</td>
+							<td><code>process-document.ts</code>.</td>
+							<td>Reducto parsed chunks, table/figure awareness, optional figure image embeddings.</td>
+							<td><code>text_dense</code> and <code>image_dense</code>.</td>
+						</tr>
+						<tr>
+							<td>EPUB</td>
+							<td><code>process-epub-book.ts</code> for both Reader EPUBs and Book Queue attachments.</td>
+							<td>Downloads the original Reader or uploaded EPUB, preserves spine and chapter order, converts structural content to Markdown, and runs canonical token chunking plus full Knowledge Assembly. Book Queue sources enrich the canonical Readwise book in place and retain imported user highlights.</td>
+							<td><code>text_dense</code> and <code>sparse</code>.</td>
+						</tr>
+						<tr>
+							<td>Owned PDF/DOCX/PPTX book source</td>
+							<td><code>process-document.ts</code> plus canonical text indexing.</td>
+							<td>Enriches the canonical Readwise book in place, retains imported user highlights, preserves extracted document visuals, and runs full Knowledge Assembly.</td>
+							<td><code>text_dense</code> and <code>sparse</code>; extracted figures and tables may add <code>image_dense</code>.</td>
+						</tr>
+					</tbody>
+				</table>
+
+				<h3 style="margin-top: 28px">4. Indexing Pipeline</h3>
+				<figure class="figure">
+					<figcaption class="figure-title">
+						<span>Figure 5</span>
+						<span>Raw document indexing</span>
+					</figcaption>
+					<svg viewBox="0 0 1120 250" role="img" aria-label="Raw document indexing pipeline">
+						<defs>
+							<marker
+								id="arrowhead5"
+								markerWidth="10"
+								markerHeight="7"
+								refX="9"
+								refY="3.5"
+								orient="auto"
+							>
+								<polygon points="0 0, 10 3.5, 0 7" fill="#5e6972" />
+							</marker>
+						</defs>
+						<rect class="box blue" x="35" y="75" width="160" height="90" rx="8" />
+						<text class="svg-title" x="115" y="111" text-anchor="middle">Fetch</text>
+						<text class="svg-small" x="115" y="134" text-anchor="middle">Postgres document</text>
+						<rect class="box green" x="250" y="75" width="160" height="90" rx="8" />
+						<text class="svg-title" x="330" y="111" text-anchor="middle">Chunk</text>
+						<text class="svg-small" x="330" y="134" text-anchor="middle">paragraph-aware</text>
+						<rect class="box amber" x="465" y="75" width="160" height="90" rx="8" />
+						<text class="svg-title" x="545" y="111" text-anchor="middle">Enrich</text>
+						<text class="svg-small" x="545" y="134" text-anchor="middle">summary, keywords, HyDE</text>
+						<rect class="box purple" x="680" y="75" width="160" height="90" rx="8" />
+						<text class="svg-title" x="760" y="111" text-anchor="middle">Embed</text>
+						<text class="svg-small" x="760" y="134" text-anchor="middle">cache-aware Voyage</text>
+						<rect class="box red" x="895" y="75" width="180" height="90" rx="8" />
+						<text class="svg-title" x="985" y="111" text-anchor="middle">Store</text>
+						<text class="svg-small" x="985" y="134" text-anchor="middle">Qdrant + Neo4j + cache</text>
+						<path class="arrow" style="marker-end: url(#arrowhead5)" d="M195 120 H245" />
+						<path class="arrow" style="marker-end: url(#arrowhead5)" d="M410 120 H460" />
+						<path class="arrow" style="marker-end: url(#arrowhead5)" d="M625 120 H675" />
+						<path class="arrow" style="marker-end: url(#arrowhead5)" d="M840 120 H890" />
+					</svg>
+				</figure>
+
+				<h3 style="margin-top: 28px">5. Search and Ask</h3>
+				<figure class="figure">
+					<figcaption class="figure-title">
+						<span>Figure 6</span>
+						<span>Retrieval and answer generation</span>
+					</figcaption>
+					<svg viewBox="0 0 1120 390" role="img" aria-label="Search and ask pipeline">
+						<defs>
+							<marker
+								id="arrowhead6"
+								markerWidth="10"
+								markerHeight="7"
+								refX="9"
+								refY="3.5"
+								orient="auto"
+							>
+								<polygon points="0 0, 10 3.5, 0 7" fill="#5e6972" />
+							</marker>
+						</defs>
+						<rect class="box blue" x="40" y="70" width="180" height="82" rx="8" />
+						<text class="svg-title" x="130" y="103" text-anchor="middle">User query</text>
+						<text class="svg-small" x="130" y="126" text-anchor="middle">search or ask</text>
+
+						<rect class="box purple" x="285" y="36" width="205" height="72" rx="8" />
+						<text class="svg-title" x="388" y="66" text-anchor="middle">Rewrite / plan</text>
+						<text class="svg-small" x="388" y="88" text-anchor="middle">conversation + decomposition</text>
+
+						<rect class="box amber" x="285" y="150" width="205" height="72" rx="8" />
+						<text class="svg-title" x="388" y="180" text-anchor="middle">ModaRoute</text>
+						<text class="svg-small" x="388" y="202" text-anchor="middle">choose vector weights</text>
+
+						<rect class="box green" x="555" y="70" width="190" height="82" rx="8" />
+						<text class="svg-title" x="650" y="103" text-anchor="middle">Qdrant search</text>
+						<text class="svg-small" x="650" y="126" text-anchor="middle">dense + sparse + named vectors</text>
+
+						<rect class="box red" x="810" y="70" width="190" height="82" rx="8" />
+						<text class="svg-title" x="905" y="103" text-anchor="middle">WRRF + rerank</text>
+						<text class="svg-small" x="905" y="126" text-anchor="middle">ZeroEntropy precision pass</text>
+
+						<rect class="box green" x="555" y="230" width="190" height="82" rx="8" />
+						<text class="svg-title" x="650" y="263" text-anchor="middle">Neo4j expand</text>
+						<text class="svg-small" x="650" y="286" text-anchor="middle">concept neighbors</text>
+
+						<rect class="box blue" x="810" y="230" width="190" height="82" rx="8" />
+						<text class="svg-title" x="905" y="263" text-anchor="middle">LLM answer</text>
+						<text class="svg-small" x="905" y="286" text-anchor="middle">citations + follow-ups</text>
+
+						<path class="arrow" style="marker-end: url(#arrowhead6)" d="M220 108 C250 98 250 73 280 72" />
+						<path class="arrow" style="marker-end: url(#arrowhead6)" d="M220 122 C250 130 250 185 280 186" />
+						<path class="arrow" style="marker-end: url(#arrowhead6)" d="M490 72 C525 72 525 108 550 108" />
+						<path class="arrow" style="marker-end: url(#arrowhead6)" d="M490 186 C530 186 525 128 550 128" />
+						<path class="arrow" style="marker-end: url(#arrowhead6)" d="M745 111 H805" />
+						<path class="arrow" style="marker-end: url(#arrowhead6)" d="M905 152 V225" />
+						<path class="arrow" style="marker-end: url(#arrowhead6)" d="M745 271 H805" />
+						<path class="arrow" style="marker-end: url(#arrowhead6)" d="M905 152 C1015 181 1015 254 1005 270" />
+					</svg>
+				</figure>
+
+				<h3 style="margin-top: 28px">6. Knowledge Synthesis and Atlas</h3>
+				<div class="flow" aria-label="Knowledge synthesis and Atlas flow">
+					<div class="step red">
+						<span class="step-num">1</span>
+						<h3>Profile</h3>
+						<p>Ingest and media routes classify each source and sync Gap Queue work from the Source Profile.</p>
+					</div>
+					<div class="step amber">
+						<span class="step-num">2</span>
+						<h3>Extract</h3>
+						<p>Synthesis use cases extract Claims, Evidence, Examples, Open Questions, and Tensions with provenance.</p>
+					</div>
+					<div class="step green">
+						<span class="step-num">3</span>
+						<h3>Resolve</h3>
+						<p>Topic and graph decisions use structured LLM outputs for canonicalization, frozen anchors, variants, relations, and safe deferrals.</p>
+					</div>
+					<div class="step blue">
+						<span class="step-num">4</span>
+						<h3>Generate</h3>
+						<p>Topic Page generation builds versioned pages, freezes durable superset anchors, and queues continuation work beyond per-run caps.</p>
+					</div>
+					<div class="step amber">
+						<span class="step-num">5</span>
+						<h3>Refresh</h3>
+						<p>High-value Topic Pages refresh when new Evidence materially changes the source set; fresh and budget-deferred topics get future retry windows.</p>
+					</div>
+				</div>
+
+				<h3 style="margin-top: 28px">7. Creator Engine</h3>
+				<div class="flow" aria-label="Creator Engine flow">
+					<div class="step green">
+						<span class="step-num">1</span>
+						<h3>Mine</h3>
+						<p>Content Ideas are generated from high-value Topic Pages, Claims, Evidence, Examples, Open Questions, and Tensions.</p>
+					</div>
+					<div class="step blue">
+						<span class="step-num">2</span>
+						<h3>Rank</h3>
+						<p>Ideas are ranked by source strength, novelty, strategic relevance, series fit, and usefulness.</p>
+					</div>
+					<div class="step amber">
+						<span class="step-num">3</span>
+						<h3>Draft</h3>
+						<p>Saved ideas generate grounded drafts for LinkedIn, X, articles, trainings, talks, and presentation outlines.</p>
+					</div>
+					<div class="step red">
+						<span class="step-num">4</span>
+						<h3>Remember</h3>
+						<p>Content Memory checks prior ideas, drafts, claims, evidence, angles, published artifacts, and series membership.</p>
+					</div>
+					<div class="step purple">
+						<span class="step-num">5</span>
+						<h3>Plan</h3>
+						<p>Series and Calendar surfaces sequence content, track approval state, and keep continuity visible.</p>
+					</div>
+				</div>
+
+				<h3 style="margin-top: 28px">8. Publishing and Feedback</h3>
+				<div class="flow" aria-label="Publishing and feedback flow">
+					<div class="step blue">
+						<span class="step-num">1</span>
+						<h3>Approve</h3>
+						<p>Publishing Approval creates an immutable publish snapshot for a draft version and target platform.</p>
+					</div>
+					<div class="step amber">
+						<span class="step-num">2</span>
+						<h3>Validate</h3>
+						<p>Platform adapters check credentials, length, formatting, media constraints, and preview payloads.</p>
+					</div>
+					<div class="step green">
+						<span class="step-num">3</span>
+						<h3>Schedule</h3>
+						<p>Publishing jobs enforce idempotency, cancellation, rescheduling, retries, and final platform IDs.</p>
+					</div>
+					<div class="step red">
+						<span class="step-num">4</span>
+						<h3>Post</h3>
+						<p>Workflow runners auto-post only approved snapshots and keep publishing state visible from the Calendar.</p>
+					</div>
+					<div class="step purple">
+						<span class="step-num">5</span>
+						<h3>Learn</h3>
+						<p>Platform metrics import creates Performance Feedback and refreshes Content Memory for future planning.</p>
+					</div>
+				</div>
+			</section>
+
+			<section id="api-surface">
+				<h2>API Surface</h2>
+				<p class="section-lede">
+					The browser uses a typed tRPC client generated from the API router. Uploads are
+					plain multipart REST endpoints because file transfer is simpler outside tRPC.
+				</p>
+
+				<table>
+					<thead>
+						<tr>
+							<th>Router or route</th>
+							<th>Main procedures</th>
+							<th>Used by</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>ingest</code></td>
+							<td><code>sync</code>, <code>syncDocument</code>, <code>stats</code>, <code>syncHighlights</code>.</td>
+							<td>Dashboard and ingest page.</td>
+						</tr>
+						<tr>
+							<td><code>mediaIngest</code></td>
+							<td><code>bookSourceQueue</code>, <code>attachBookSource</code>, <code>retryBookSource</code>, <code>videoSceneQueue</code>, <code>enqueueLocalVideoSceneEmbedding</code>, and <code>ingestMedia</code>.</td>
+							<td>Book Queue, Video Queue, and browser multimodal upload flows.</td>
+						</tr>
+						<tr>
+							<td><code>distill</code></td>
+							<td><code>propose</code>, <code>processApprovals</code>, <code>commit</code>, <code>skip</code>, <code>getNextForReview</code>.</td>
+							<td>Legacy/diagnostic review page and optional curated Readwise commit workflow.</td>
+						</tr>
+						<tr>
+							<td><code>index</code></td>
+							<td><code>indexDocument</code>, <code>reindexAll</code>, <code>stats</code>.</td>
+							<td>Admin/debug use and dashboard stats.</td>
+						</tr>
+						<tr>
+							<td><code>query</code></td>
+							<td><code>search</code>, <code>ask</code>, <code>graph</code>, <code>similarDocuments</code>, <code>relatedConcepts</code>, <code>subgraph</code>, <code>documentGraph</code>.</td>
+							<td>Search, Ask My Brain, graph, document detail.</td>
+						</tr>
+						<tr>
+							<td><code>gapQueue</code></td>
+							<td><code>settings</code>, <code>updateSetting</code>, <code>list</code>, <code>createForSourceProfile</code>, <code>rebuild</code>, <code>resolve</code>, <code>dismiss</code>, <code>defer</code>, <code>reopen</code>, <code>events</code>, <code>runEligible</code>, <code>runItem</code>.</td>
+							<td>Automation recovery status, Source Pages, synthesis rebuild workflows, and true manual blockers.</td>
+						</tr>
+						<tr>
+							<td><code>synthesis</code></td>
+							<td>Claim and insight extraction, trust-state diagnostics, claim merge, Topic Page list/detail/generation/refresh, hardening dashboard, rebuild, explanations, evaluation runs.</td>
+							<td>Synthesis route, Knowledge Atlas, Creator grounding, Gap Queue automation, and Decision Service audit paths.</td>
+						</tr>
+						<tr>
+							<td><code>knowledgeAtlas</code></td>
+							<td><code>sourcePage</code> and <code>exportTopicPage</code>.</td>
+							<td>Atlas Topic Page reader, Source Page, Markdown and HTML exports.</td>
+						</tr>
+						<tr>
+							<td><code>creator</code></td>
+							<td>Ideas, drafts, draft versions, series, calendar, Publishing Approval snapshots, platform validation/previews, publishing jobs, Performance Feedback, metrics import, Research Radar, and lifecycle actions.</td>
+							<td>Creator route, publishing workflow, metrics workflow, Research Radar, calendar, draft editor.</td>
+						</tr>
+						<tr>
+							<td><code>mediaIngest</code></td>
+							<td><code>ingestMedia</code>.</td>
+							<td>Ingest page after upload or URL submission.</td>
+						</tr>
+						<tr>
+							<td><code>documents</code> and <code>events</code></td>
+							<td><code>list</code>, <code>get</code>, <code>countByStatus</code>, <code>coverage</code>, <code>recent</code>, <code>dailyCounts</code>, <code>countByType</code>.</td>
+							<td>Library, dashboard, stats, document detail, Source Profile display, Corpus Coverage.</td>
+						</tr>
+						<tr>
+							<td><code>/api/uploads</code> and <code>/uploads/:name</code></td>
+							<td>Authenticated upload; public immutable file serving by stored file name.</td>
+							<td>Browser media and document ingestion.</td>
+						</tr>
+						<tr>
+							<td><code>/webhooks/reader</code></td>
+							<td>Readwise Reader tag webhook for <code>msb:manual-trigger</code>, <code>process</code>, and <code>msb:remove</code>.</td>
+							<td>Event-driven direct ingestion or knowledge-base removal.</td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section id="operations">
+				<h2>Operations</h2>
+				<p class="section-lede">
+					Local development uses one root command. Production is split into Dokploy data,
+					app, and frontend stacks, with a migration service that runs before long-lived
+					API, worker, and workflow services.
+				</p>
+
+				<div class="grid-2">
+					<div class="card">
+						<h3>Local development</h3>
+						<p>
+							<code>bun run dev</code> starts Postgres, Qdrant, Neo4j, migrations,
+							frontend, API, worker, workflows, and the Inngest dev dashboard. Default
+							endpoints are frontend <code>5173</code>, API <code>3000</code>, workflows
+							<code>3002</code>, worker <code>3003</code>, and Inngest <code>8288</code>.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Production deployment</h3>
+						<p>
+							GitHub Actions builds and pushes API, worker, and workflows images, then
+							triggers Dokploy hooks. Dokploy composes separate data, app, and frontend
+							deployments on the shared <code>msb-shared</code> network. The frontend
+							Nginx container proxies <code>/trpc</code> to the API upstream and serves
+							the SPA.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Authentication</h3>
+						<p>
+							Browser calls use Clerk bearer tokens when configured. Internal and
+							development calls can use HMAC signatures based on <code>HMAC_SHARED_SECRET</code>.
+							Uploads use the same API auth middleware.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Observability</h3>
+						<p>
+							Services initialize OpenTelemetry. Optional Prometheus, Grafana, Loki, and
+							Vector services exist in the local compose monitoring profile. Public
+							health checks cover <code>api.example.com</code>, <code>worker.example.com</code>,
+							and <code>workflows.example.com</code>.
+						</p>
+					</div>
+				</div>
+
+				<div class="callout">
+					<strong>Current implementation notes.</strong>
+					The full-vision GitHub issue set is closed. The current implementation includes
+					Source Profiles, Corpus Coverage, Gap Queue automation, Claim/Evidence synthesis,
+					Topic Pages, Knowledge Atlas exports, Creator Engine objects, Content Memory,
+					Research Radar, Publishing Approval snapshots, platform validation and previews,
+					scheduled posting, LinkedIn metric import, Performance Feedback, and Dokploy
+					deployment. Older planning documents that describe Cloudflare/D1, older model
+					choices, or pre-vision scope are historical context.
+				</div>
+
+				<h3 style="margin-top: 24px">Source Files Used</h3>
+				<div class="source-list">
+					<a href="../technical_spec_pkm_system.md">technical_spec_pkm_system.md</a>
+					<a href="../functional_spec_pkm_system.md">functional_spec_pkm_system.md</a>
+					<a href="../docs/full-vision-plan.md">docs/full-vision-plan.md</a>
+					<a href="../package.json">package.json</a>
+					<a href="../packages/clients/src/postgres/schema.ts">packages/clients/src/postgres/schema.ts</a>
+					<a href="../services/api/src/app.ts">services/api/src/app.ts</a>
+					<a href="../services/api/src/routers/app.ts">services/api/src/routers/app.ts</a>
+					<a href="../services/api/src/routers/gap-queue.ts">services/api/src/routers/gap-queue.ts</a>
+					<a href="../services/api/src/routers/synthesis.ts">services/api/src/routers/synthesis.ts</a>
+					<a href="../services/api/src/routers/knowledge-atlas.ts">services/api/src/routers/knowledge-atlas.ts</a>
+					<a href="../services/api/src/routers/creator.ts">services/api/src/routers/creator.ts</a>
+					<a href="../packages/app/src/use-cases/query.ts">packages/app/src/use-cases/query.ts</a>
+					<a href="../packages/app/src/use-cases/source-profiles.ts">packages/app/src/use-cases/source-profiles.ts</a>
+					<a href="../packages/app/src/use-cases/gap-queue.ts">packages/app/src/use-cases/gap-queue.ts</a>
+					<a href="../packages/app/src/use-cases/synthesis.ts">packages/app/src/use-cases/synthesis.ts</a>
+					<a href="../packages/app/src/use-cases/knowledge-atlas.ts">packages/app/src/use-cases/knowledge-atlas.ts</a>
+					<a href="../packages/app/src/use-cases/creator.ts">packages/app/src/use-cases/creator.ts</a>
+					<a href="../services/worker/src/pipeline/pipeline.ts">services/worker/src/pipeline/pipeline.ts</a>
+					<a href="../services/workflows/src/inngest/functions/index.ts">services/workflows/src/inngest/functions/index.ts</a>
+					<a href="../services/workflows/src/inngest/functions/gap-queue-runner.ts">services/workflows/src/inngest/functions/gap-queue-runner.ts</a>
+					<a href="../services/workflows/src/inngest/functions/topic-page-refresh.ts">services/workflows/src/inngest/functions/topic-page-refresh.ts</a>
+					<a href="../services/workflows/src/inngest/functions/publishing-runner.ts">services/workflows/src/inngest/functions/publishing-runner.ts</a>
+					<a href="../services/workflows/src/inngest/functions/publishing-metrics-runner.ts">services/workflows/src/inngest/functions/publishing-metrics-runner.ts</a>
+					<a href="../services/worker/src/inngest/functions/index.ts">services/worker/src/inngest/functions/index.ts</a>
+					<a href="../infra/docker-compose.yml">infra/docker-compose.yml</a>
+					<a href="../infra/docker-compose.dokploy-app.yml">infra/docker-compose.dokploy-app.yml</a>
+					<a href="../infra/docker-compose.dokploy-frontend.yml">infra/docker-compose.dokploy-frontend.yml</a>
+					<a href="../docs/deployment/dokploy.md">docs/deployment/dokploy.md</a>
+				</div>
+			</section>
+		</main>
+	</body>
+</html>

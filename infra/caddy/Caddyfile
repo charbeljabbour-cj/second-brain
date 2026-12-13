@@ -1,0 +1,66 @@
+# =============================================================================
+# My Second Brain - Caddy Reverse Proxy Configuration
+# =============================================================================
+# This Caddyfile configures HTTPS termination and routing for production.
+# Caddy automatically obtains and renews TLS certificates via Let's Encrypt.
+# =============================================================================
+
+# Global options
+{
+	# Email for Let's Encrypt notifications
+	email {$ACME_EMAIL:admin@example.com}
+
+	# Use staging CA for testing (uncomment to avoid rate limits)
+	# acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
+}
+
+# Main domain configuration
+{$DOMAIN:localhost} {
+	# API service
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+
+	# Inngest webhook (if using cloud Inngest)
+	handle /inngest/* {
+		reverse_proxy api:3000
+	}
+
+	# Health check endpoint
+	handle /health {
+		respond "OK" 200
+	}
+
+	# Default: return 404 for unknown routes
+	handle {
+		respond "Not Found" 404
+	}
+
+	# Logging
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 10mb
+			roll_keep 5
+		}
+		format json
+	}
+
+	# Security headers
+	header {
+		# Prevent clickjacking
+		X-Frame-Options "DENY"
+		# Prevent MIME type sniffing
+		X-Content-Type-Options "nosniff"
+		# Enable XSS filter
+		X-XSS-Protection "1; mode=block"
+		# Referrer policy
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# Remove server header
+		-Server
+	}
+}
+
+# Optional: Separate subdomain for Neo4j browser (development only)
+# neo4j.{$DOMAIN:localhost} {
+# 	reverse_proxy neo4j:7474
+# }

@@ -1,0 +1,15 @@
+FROM ghcr.io/docling-project/docling-serve-cpu:v1.30.0@sha256:d822fc5d69272b5e614fd370ed835a6b5f1add34674968527f1e598a97260b48
+
+ARG EGRET_LARGE_REVISION=fff417c78abd6bab338c87706c95a8d79dc68f1e
+ARG TABLEFORMER_V2_REVISION=51559fad3946873e26a6f9b8e912f948e8745bef
+ARG HYBRID_CHUNKER_REVISION=1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+
+RUN python -c 'from huggingface_hub import snapshot_download; snapshot_download(repo_id="docling-project/docling-layout-egret-large", revision="'"${EGRET_LARGE_REVISION}"'", local_dir="/opt/app-root/src/.cache/docling/models/docling-project--docling-layout-egret-large")' \
+	&& python -c 'from huggingface_hub import snapshot_download; snapshot_download(repo_id="docling-project/TableFormerV2", revision="'"${TABLEFORMER_V2_REVISION}"'", local_dir="/opt/app-root/src/.cache/docling/models/docling-project--TableFormerV2")' \
+	&& python -c 'from huggingface_hub import snapshot_download; snapshot_download(repo_id="sentence-transformers/all-MiniLM-L6-v2", revision="'"${HYBRID_CHUNKER_REVISION}"'", allow_patterns=["config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "vocab.txt"])' \
+	&& mkdir -p /opt/app-root/src/.cache/huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2/refs \
+	&& printf '%s' "${HYBRID_CHUNKER_REVISION}" > /opt/app-root/src/.cache/huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2/refs/main \
+	&& find /opt/app-root/src/.cache/docling/models -type f -print0 \
+		| sort -z \
+		| xargs -0 sha256sum \
+		> /opt/app-root/src/.cache/docling/MODEL_SHA256SUMS

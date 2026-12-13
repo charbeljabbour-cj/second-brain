@@ -1,0 +1,49 @@
+{
+  "name": "@my-second-brain/app",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./use-cases/ingest": "./src/use-cases/ingest.ts",
+    "./use-cases/distill": "./src/use-cases/distill.ts",
+    "./use-cases/indexing": "./src/use-cases/indexing.ts",
+    "./use-cases/vector-repair": "./src/use-cases/vector-repair.ts",
+    "./use-cases/query": "./src/use-cases/query.ts",
+    "./use-cases/creator": "./src/use-cases/creator.ts",
+    "./ports/embedding": "./src/ports/embedding.ts",
+    "./ports/graph-store": "./src/ports/graph-store.ts",
+    "./ports/ai-models": "./src/ports/ai-models.ts",
+    "./ports/llm": "./src/ports/llm.ts",
+    "./ports/reader": "./src/ports/reader.ts",
+    "./ports/readwise": "./src/ports/readwise.ts",
+    "./ports/repositories": "./src/ports/repositories.ts",
+    "./ports/publishing": "./src/ports/publishing.ts",
+    "./ports/reranker": "./src/ports/reranker.ts",
+    "./ports/transcription": "./src/ports/transcription.ts",
+    "./ports/vector-store": "./src/ports/vector-store.ts",
+    "./ports/video-understanding": "./src/ports/video-understanding.ts",
+    "./ports/document-parser": "./src/ports/document-parser.ts",
+    "./evaluation": "./src/evaluation/index.ts",
+    "./services/chunk-enrichment": "./src/services/chunk-enrichment.ts",
+    "./services/conversation-rewriter": "./src/services/conversation-rewriter.ts",
+    "./services/moda-route": "./src/services/moda-route.ts",
+    "./services/query-expansion": "./src/services/query-expansion.ts",
+    "./services/query-planner": "./src/services/query-planner.ts",
+    "./errors": "./src/errors.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@my-second-brain/domain": "workspace:*",
+    "@my-second-brain/shared": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.7.2"
+  }
+}

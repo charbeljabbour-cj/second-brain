@@ -1,0 +1,6 @@
+# This directory contains PostgreSQL initialization scripts
+# Scripts are executed in alphabetical order on first container start
+# Example: 01-extensions.sql, 02-schema.sql
+#
+# Note: Drizzle migrations handle schema creation, so this is primarily
+# for installing extensions or creating additional databases.

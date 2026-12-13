@@ -1,0 +1,195 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    name: Build and Push Images
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [api, worker, workflows]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set image namespace
+        id: image
+        run: echo "namespace=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push ${{ matrix.target }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/Dockerfile
+          target: ${{ matrix.target }}
+          push: true
+          tags: |
+            ghcr.io/${{ steps.image.outputs.namespace }}/my-second-brain-${{ matrix.target }}:main
+            ghcr.io/${{ steps.image.outputs.namespace }}/my-second-brain-${{ matrix.target }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+
+  build-paddleocr:
+    name: Build and Push PaddleOCR CPU
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set image namespace
+        id: image
+        run: echo "namespace=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push PaddleOCR CPU
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/paddleocr/Dockerfile.cpu
+          push: true
+          tags: |
+            ghcr.io/${{ steps.image.outputs.namespace }}/my-second-brain-paddleocr:main
+            ghcr.io/${{ steps.image.outputs.namespace }}/my-second-brain-paddleocr:${{ github.sha }}
+          cache-from: type=gha,scope=paddleocr-cpu
+          cache-to: type=gha,mode=max,scope=paddleocr-cpu
+
+  deploy:
+    name: Trigger Dokploy Deploy
+    runs-on: ubuntu-latest
+    needs: [build-and-push, build-paddleocr]
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Connect to private deployment network
+        uses: tailscale/github-action@d1b6cd204f8dceda5b3eaad7f1f767be390056cd # v4
+        with:
+          oauth-client-id: ${{ vars.MSB_TS_CLIENT_ID }}
+          audience: ${{ vars.MSB_TS_AUDIENCE }}
+          tags: tag:msb-deploy
+          version: 1.106.4
+
+      - name: Verify private deployment access
+        run: |
+          curl --fail --silent --show-error --output /dev/null \
+            --retry 8 --retry-all-errors --retry-delay 3 --max-time 5 \
+            http://100.64.0.10:3000
+          tailscale status --json | python3 scripts/verify-tailscale-pq.py 100.64.0.10
+          python3 - <<'PY'
+          import socket
+          for port in (22, 5432):
+              try:
+                  connection = socket.create_connection(("100.64.0.10", port), timeout=3)
+              except OSError:
+                  continue
+              connection.close()
+              raise SystemExit(f"CI unexpectedly has access to restricted port {port}")
+          print("Private Dokploy reachable; SSH and database ports inaccessible")
+          PY
+
+      - name: Trigger Dokploy app deployment
+        env:
+          DOKPLOY_DEPLOY_HOOK_APP: ${{ secrets.DOKPLOY_DEPLOY_HOOK_APP }}
+          DOKPLOY_DEPLOY_HOOK_FRONTEND: ${{ secrets.DOKPLOY_DEPLOY_HOOK_FRONTEND }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_EVENT_HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          if [ -z "$DOKPLOY_DEPLOY_HOOK_APP" ]; then
+            echo "Missing required GitHub secret: DOKPLOY_DEPLOY_HOOK_APP" >&2
+            exit 1
+          fi
+
+          payload="$(python3 scripts/build-dokploy-payload.py)"
+          app_hook="$(python3 scripts/private-dokploy-url.py DOKPLOY_DEPLOY_HOOK_APP)"
+
+          curl -fsSL \
+            -H "Content-Type: application/json" \
+            -H "x-github-event: push" \
+            -X POST \
+            --data "$payload" \
+            "$app_hook"
+          if [ -n "$DOKPLOY_DEPLOY_HOOK_FRONTEND" ]; then
+            frontend_hook="$(python3 scripts/private-dokploy-url.py DOKPLOY_DEPLOY_HOOK_FRONTEND)"
+            curl -fsSL \
+              -H "Content-Type: application/json" \
+              -H "x-github-event: push" \
+              -X POST \
+              --data "$payload" \
+              "$frontend_hook"
+          fi
+
+      - name: Sync Inngest functions
+        env:
+          MSB_DOKPLOY_SETTLE_SECONDS: ${{ vars.MSB_DOKPLOY_SETTLE_SECONDS }}
+        run: |
+          workflows_url="http://second-brain-vps.tailnet.ts.net:3002"
+          worker_url="http://second-brain-vps.tailnet.ts.net:3003"
+          settle_seconds="${MSB_DOKPLOY_SETTLE_SECONDS:-90}"
+
+          echo "Waiting ${settle_seconds}s for Dokploy rollout to settle..."
+          sleep "$settle_seconds"
+
+          wait_for_health() {
+            service_url="$1"
+            for attempt in $(seq 1 30); do
+              if curl -fsSL "$service_url/health" >/dev/null; then
+                return 0
+              fi
+              echo "Waiting for $service_url health check ($attempt/30)..."
+              sleep 10
+            done
+            echo "Timed out waiting for $service_url/health" >&2
+            return 1
+          }
+
+          wait_for_health "$workflows_url"
+          wait_for_health "$worker_url"
+
+          curl -fsSL -X PUT "$workflows_url/api/inngest"
+          curl -fsSL -X PUT "$worker_url/api/inngest"

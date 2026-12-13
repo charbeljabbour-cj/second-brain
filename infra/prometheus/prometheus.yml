@@ -1,0 +1,51 @@
+# Prometheus Configuration
+# Scrapes metrics from application services
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+# Alerting configuration (optional, can add Alertmanager later)
+# alerting:
+#   alertmanagers:
+#     - static_configs:
+#         - targets:
+#           - alertmanager:9093
+
+# Scrape configurations
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # API service metrics (OpenTelemetry Prometheus exporter)
+  - job_name: 'api'
+    static_configs:
+      - targets: ['api:9464']
+    metrics_path: /metrics
+    scrape_interval: 10s
+
+  # Worker service metrics
+  - job_name: 'worker'
+    static_configs:
+      - targets: ['worker:9464']
+    metrics_path: /metrics
+    scrape_interval: 10s
+
+  # PostgreSQL metrics (via postgres_exporter if added)
+  # - job_name: 'postgres'
+  #   static_configs:
+  #     - targets: ['postgres-exporter:9187']
+
+  # Qdrant metrics
+  - job_name: 'qdrant'
+    static_configs:
+      - targets: ['qdrant:6333']
+    metrics_path: /metrics
+    scrape_interval: 30s
+
+  # Neo4j metrics (if exposed)
+  # - job_name: 'neo4j'
+  #   static_configs:
+  #     - targets: ['neo4j:2004']

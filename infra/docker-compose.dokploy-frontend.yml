@@ -1,0 +1,20 @@
+services:
+  frontend:
+    build:
+      context: ..
+      dockerfile: services/frontend/Dockerfile
+      args:
+        VITE_CLERK_PUBLISHABLE_KEY: ${VITE_CLERK_PUBLISHABLE_KEY}
+    container_name: msb-frontend
+    ports:
+      - "127.0.0.1:18080:80"
+    environment:
+      MSB_API_UPSTREAM: ${MSB_API_UPSTREAM:-https://api.example.com}
+    restart: unless-stopped
+    healthcheck:
+      test:
+        ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

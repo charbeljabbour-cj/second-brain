@@ -1,0 +1,49 @@
+{
+  "name": "@my-second-brain/clients",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./postgres": "./src/postgres/index.ts",
+    "./postgres/repositories": "./src/postgres/repositories/index.ts",
+    "./readwise": "./src/readwise/index.ts",
+    "./snipd": "./src/snipd/index.ts",
+    "./openrouter": "./src/openrouter/index.ts",
+    "./cohere": "./src/cohere/index.ts",
+    "./cohere/embedding-client": "./src/cohere/embedding-client.ts",
+    "./gemini": "./src/gemini/index.ts",
+    "./gemini/gemini-vision-client": "./src/gemini/gemini-vision-client.ts",
+    "./voyage": "./src/voyage/index.ts",
+    "./voyage/voyage-embedding-client": "./src/voyage/voyage-embedding-client.ts",
+    "./qdrant": "./src/qdrant/index.ts",
+    "./neo4j": "./src/neo4j/index.ts",
+    "./reducto": "./src/reducto/index.ts",
+    "./docling": "./src/docling/index.ts",
+    "./paddleocr": "./src/paddleocr/index.ts",
+    "./epub": "./src/epub/index.ts",
+    "./token-counting": "./src/token-counting/index.ts",
+    "./publishing": "./src/publishing/index.ts"
+  },
+  "dependencies": {
+    "@huggingface/tokenizers": "^0.1.3",
+    "@my-second-brain/app": "workspace:*",
+    "@my-second-brain/domain": "workspace:*",
+    "@my-second-brain/shared": "workspace:*",
+    "@zip.js/zip.js": "^2.8.8",
+    "drizzle-orm": "^0.45.0",
+    "fast-xml-parser": "^5.12.1",
+    "js-tiktoken": "^1.0.21",
+    "neo4j-driver": "^5.27.0",
+    "pdf-lib": "^1.17.1",
+    "postgres": "^3.4.7",
+    "sharp": "^0.35.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.0",
+    "typescript": "^5.7.2"
+  }
+}

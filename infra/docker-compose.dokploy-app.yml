@@ -1,0 +1,262 @@
+services:
+  migrate:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      target: api
+    container_name: msb-migrate
+    restart: "no"
+    command:
+      - sh
+      - -lc
+      - |
+        until nc -z msb-postgres 5432; do
+          echo "Waiting for Postgres..."
+          sleep 2
+        done
+        bun run db:migrate
+    environment:
+      NODE_ENV: production
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@msb-postgres:5432/${POSTGRES_DB:-my_second_brain}
+    networks:
+      - msb-shared
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      target: api
+    container_name: msb-api
+    ports:
+      - "127.0.0.1:18081:3000"
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@msb-postgres:5432/${POSTGRES_DB:-my_second_brain}
+      QDRANT_URL: http://msb-qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-my_second_brain_voyage_mm35}
+      COHERE_MONTHLY_API_CALL_LIMIT: ${COHERE_MONTHLY_API_CALL_LIMIT:-1000}
+      NEO4J_URI: bolt://msb-neo4j:7687
+      NEO4J_USER: ${NEO4J_USER:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?NEO4J_PASSWORD is required}
+      READWISE_TOKEN: ${READWISE_TOKEN:?READWISE_TOKEN is required}
+      READWISE_WEBHOOK_SECRET: ${READWISE_WEBHOOK_SECRET:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?OPENROUTER_API_KEY is required}
+      VOYAGE_API_KEY: ${VOYAGE_API_KEY:?VOYAGE_API_KEY is required}
+      COHERE_API_KEY: ${COHERE_API_KEY:?COHERE_API_KEY is required}
+      INNGEST_EVENT_KEY: ${INNGEST_EVENT_KEY:?INNGEST_EVENT_KEY is required}
+      INNGEST_SIGNING_KEY: ${INNGEST_SIGNING_KEY:?INNGEST_SIGNING_KEY is required}
+      INNGEST_BASE_URL: ${INNGEST_BASE_URL:-http://msb-inngest:8288}
+      INNGEST_DEV: ${INNGEST_DEV:-0}
+      HMAC_SHARED_SECRET: ${HMAC_SHARED_SECRET:?HMAC_SHARED_SECRET is required}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      CLERK_JWT_KEY: ${CLERK_JWT_KEY:-}
+      CLERK_AUTHORIZED_PARTIES: ${CLERK_AUTHORIZED_PARTIES:-}
+      CLERK_AUDIENCE: ${CLERK_AUDIENCE:-}
+      CLERK_ALLOWED_USER_IDS: ${CLERK_ALLOWED_USER_IDS:-}
+      ENABLE_CORS: ${ENABLE_CORS:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      ENABLE_PROMETHEUS: ${ENABLE_PROMETHEUS:-false}
+      MSB_ASSET_DIR: /app/data/assets
+      MSB_UPLOAD_DIR: /app/data/assets/browser-uploads
+      MSB_PUBLIC_BASE_URL: ${MSB_PUBLIC_BASE_URL:-https://brain.example.com}
+    volumes:
+      - msb-assets:/app/data/assets
+    healthcheck:
+      test:
+        ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - msb-shared
+
+  worker:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      target: worker
+    container_name: msb-worker
+    ports:
+      - "127.0.0.1:18083:3003"
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3003
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@msb-postgres:5432/${POSTGRES_DB:-my_second_brain}
+      QDRANT_URL: http://msb-qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-my_second_brain_voyage_mm35}
+      COHERE_MONTHLY_API_CALL_LIMIT: ${COHERE_MONTHLY_API_CALL_LIMIT:-1000}
+      NEO4J_URI: bolt://msb-neo4j:7687
+      NEO4J_USER: ${NEO4J_USER:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?NEO4J_PASSWORD is required}
+      INNGEST_EVENT_KEY: ${INNGEST_EVENT_KEY:?INNGEST_EVENT_KEY is required}
+      INNGEST_SIGNING_KEY: ${INNGEST_SIGNING_KEY:?INNGEST_SIGNING_KEY is required}
+      INNGEST_BASE_URL: ${INNGEST_BASE_URL:-http://msb-inngest:8288}
+      INNGEST_SERVE_ORIGIN: http://msb-worker:3003
+      INNGEST_DEV: ${INNGEST_DEV:-0}
+      READWISE_TOKEN: ${READWISE_TOKEN:?READWISE_TOKEN is required}
+      VOYAGE_API_KEY: ${VOYAGE_API_KEY:?VOYAGE_API_KEY is required}
+      COHERE_API_KEY: ${COHERE_API_KEY:?COHERE_API_KEY is required}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?OPENROUTER_API_KEY is required}
+      DEEPGRAM_API_KEY: ${DEEPGRAM_API_KEY:?DEEPGRAM_API_KEY is required}
+      REDUCTO_API_KEY: ${REDUCTO_API_KEY:-}
+      PADDLEOCR_URL: http://msb-paddleocr:8080
+      DOCUMENT_PARSER_PRIMARY: ${DOCUMENT_PARSER_PRIMARY:-reducto}
+      DOCLING_TABLE_REPAIR_ENABLED: ${DOCLING_TABLE_REPAIR_ENABLED:-false}
+      YTDLP_COOKIES_FILE: ${YTDLP_COOKIES_FILE:-/run/secrets/youtube-cookies.txt}
+      YTDLP_EXTRACTOR_ARGS: ${YTDLP_EXTRACTOR_ARGS:-}
+      ENABLE_PROMETHEUS: ${ENABLE_PROMETHEUS:-false}
+      MSB_ASSET_DIR: /app/data/assets
+    volumes:
+      - msb-assets:/app/data/assets
+      - ${YTDLP_COOKIES_HOST_PATH:-/opt/my-second-brain/secrets/youtube-cookies.txt}:/run/secrets/youtube-cookies.txt:ro
+    healthcheck:
+      test:
+        ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - msb-shared
+      - msb-document-parsers
+
+  paddleocr:
+    build:
+      context: ..
+      dockerfile: infra/paddleocr/Dockerfile.cpu
+    image: msb-paddleocr-cpu:local
+    container_name: msb-paddleocr
+    restart: unless-stopped
+    environment:
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK: "1"
+    shm_size: 1gb
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "4"
+          memory: 6G
+    networks:
+      - msb-document-parsers
+
+  workflows:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      target: workflows
+    container_name: msb-workflows
+    ports:
+      - "127.0.0.1:18082:3002"
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3002
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@msb-postgres:5432/${POSTGRES_DB:-my_second_brain}
+      QDRANT_URL: http://msb-qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-my_second_brain_voyage_mm35}
+      NEO4J_URI: bolt://msb-neo4j:7687
+      NEO4J_USER: ${NEO4J_USER:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?NEO4J_PASSWORD is required}
+      READWISE_TOKEN: ${READWISE_TOKEN:?READWISE_TOKEN is required}
+      SNIPD_API_KEY: ${SNIPD_API_KEY:-}
+      SNIPD_FIREBASE_REFRESH_TOKEN: ${SNIPD_FIREBASE_REFRESH_TOKEN:-}
+      SNIPD_FIREBASE_API_KEY: ${SNIPD_FIREBASE_API_KEY:-}
+      VOYAGE_API_KEY: ${VOYAGE_API_KEY:?VOYAGE_API_KEY is required}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?OPENROUTER_API_KEY is required}
+      COHERE_API_KEY: ${COHERE_API_KEY:?COHERE_API_KEY is required}
+      INNGEST_EVENT_KEY: ${INNGEST_EVENT_KEY:?INNGEST_EVENT_KEY is required}
+      INNGEST_SIGNING_KEY: ${INNGEST_SIGNING_KEY:?INNGEST_SIGNING_KEY is required}
+      INNGEST_BASE_URL: ${INNGEST_BASE_URL:-http://msb-inngest:8288}
+      INNGEST_SERVE_ORIGIN: http://msb-workflows:3002
+      INNGEST_DEV: ${INNGEST_DEV:-0}
+      HMAC_SHARED_SECRET: ${HMAC_SHARED_SECRET:?HMAC_SHARED_SECRET is required}
+      API_BASE_URL: ${API_BASE_URL:-http://msb-api:3000}
+      ENABLE_PROMETHEUS: ${ENABLE_PROMETHEUS:-false}
+    healthcheck:
+      test:
+        ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - msb-shared
+
+  inngest-redis:
+    image: redis:7.4.12-alpine
+    container_name: msb-inngest-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - msb-inngest-redis:/data
+    networks:
+      - msb-shared
+
+  inngest:
+    image: inngest/inngest:v1.53.0
+    container_name: msb-inngest
+    restart: unless-stopped
+    command:
+      - inngest
+      - start
+      - --host
+      - 0.0.0.0
+      - --config
+      - /etc/inngest/inngest.yml
+      - --event-key
+      - ${INNGEST_EVENT_KEY:?INNGEST_EVENT_KEY is required}
+      - --signing-key
+      - ${INNGEST_SIGNING_KEY:?INNGEST_SIGNING_KEY is required}
+    environment:
+      INNGEST_REDIS_URI: redis://msb-inngest-redis:6379
+    volumes:
+      - ./inngest.yml:/etc/inngest/inngest.yml:ro
+      - msb-inngest-data:/var/lib/inngest
+    depends_on:
+      inngest-redis:
+        condition: service_started
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bash",
+          "-c",
+          "exec 3<>/dev/tcp/127.0.0.1/8288 && printf 'GET /health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200 '",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    networks:
+      - msb-shared
+
+networks:
+  msb-shared:
+    external: true
+  msb-document-parsers:
+    internal: true
+
+volumes:
+  msb-inngest-data:
+  msb-inngest-redis:
+  msb-assets:

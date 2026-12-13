@@ -1,0 +1,37 @@
+{
+  "name": "@my-second-brain/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./router": "./src/routers/app.ts"
+  },
+  "scripts": {
+    "dev": "bun run --watch --env-file ../../.env src/index.ts",
+    "build": "bun build ./src/index.ts --outdir ./dist --target bun --packages external --external '@my-second-brain/*'",
+    "start": "bun run src/index.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clerk/backend": "^2.33.5",
+    "@hono/trpc-server": "^0.4.2",
+    "@hono/zod-validator": "^0.8.0",
+    "@my-second-brain/app": "workspace:*",
+    "@my-second-brain/clients": "workspace:*",
+    "@my-second-brain/domain": "workspace:*",
+    "@my-second-brain/shared": "workspace:*",
+    "@trpc/server": "^10.45.3",
+    "hono": "4.13.23",
+    "inngest": "4.5.1",
+    "superjson": "^2.2.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.7.2"
+  }
+}
